@@ -100,7 +100,6 @@ search-media-type =multipart/related; type="application/dicom+xml"/ dicom-json
 ```
 
 
-
 Например, вот кусок метаданных из одного из наших демофайлов:
 ###### DataDemo
 
