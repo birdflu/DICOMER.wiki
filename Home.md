@@ -23,10 +23,75 @@
 > instances - экземпляры в серии
 >
 > rendered study/series... - визуализированное представление исследования, серии...
+>
+> built-in data - встроенные данные
+>
+> set of representations - множество представлений (данных исследования)
+>
+> payload - тело запроса, содержимое (полезное содержимое, смысловой контент запроса, например само изображение). Сообщения запроса и ответа могут иметь тела сообщений. Тело (если таковое имеется) HTTP-сообщения используется для передачи полезных данных (payload) сообщения. Тело сообщения идентично payload , если не было применено кодирование содержимого, как описано в [RFC7230](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_2.html#biblio_RFC_7230) [Section 3.3.1](http://tools.ietf.org/html/rfc7230#section-3.3.1).  Эта часть стандарта использует термин "payload" для обозначения тела сообщения до того, как к нему было применено какое-либо кодирование содержимого.
+
+### Краткие обозначения
+
+([Библиотека понятий DICOM](https://www.dicomlibrary.com/dicom/sop/))
+
+> Information Object Definition (IOD) - определение информационного объекта). Примеры объектов это КТ снимки, МРТ снимки, а также листы ожидания, распечатки запросов, и т.п.
+>
+> DICOM Service Elements (DIMSE). Примеры сервисных элементов: Store, Get, Find, Move, и т.д.,
+>
+> DIMSE Service Group -  группы служб (сервисов)
+>
+> SOP - Service-Object Pair (SOP) . Класс, который определяется через объединение IOD и DIMSE. Определение класса SOP содержит правила и семантику, которые могут ограничить использование сервисов в DIMSE Service Group или атрибутов IOD.  Примеры: SOP UID = "1.2.840.10008.5.1.4.1.1.2", SOP name = "CT Image Storage".
 
 ### DICOMweb
 
 DICOMweb™ - это стандарт DICOM для веб-медицинской визуализации. Стандарт представляет собой набор RESTful сервисов, позволяющий веб-разработчикам работать с DICOM-изображениями с помощью согласованных со стандартом наборов инструментов.
+
+#### Общие аспекты веб-сервисов DICOM
+
+Детали и требования, общие для всех веб-служб, определены в [Chapter 8](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_8.html) стандарта.
+
+Каждая транзакция это пара запрос/ответ. 
+
+![](C:\temp\mis\Investigation\img\PS3.18_8.1-1.svg)
+
+Запрос имеет следующий синтаксис:
+
+```
+method SP target-uri SP version CRLF
+*(header-field CRLF)
+CRLF
+[payload]
+```
+
+Где 
+
+|                                                              |                                                              |
+| ------------------------------------------------------------ | ------------------------------------------------------------ |
+| method = "CONNECT" / "DELETE" / "GET" / "HEAD" / "OPTIONS" / "POST" / "PUT" | Каждая транзакция определяет метод, который она использует.  |
+| `SP= %x20`                                                   | The US-ASCII Space character                                 |
+| `target-uri = "/" {/resource} {?parameters*}`                | Каждая транзакция определяет шаблон URI, см. [Section 8.1.1.2](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_8.html#sect_8.1.1.2). |
+| `version = ("HTTP" / "HTTPS") "/" ("1.1" / "2")`             | Версия HTTP протокола: "HTTP/1.1", "HTTP/2", "HTTPS/1.1", или "HTTPS/2". |
+| `CRLF = %x0D.0A`                                             | Код US-ASCII возврата каретки (%x0D) и перевода строки (%x0A). |
+| `*(header-field CRLF)`                                       | Ноль или более полей заголовка, за каждым из которых следует разделитель CRLF. |
+| `[payload] = *OCTET / multipart-payload`                     | Необязательный payload содержащий ноль или несколько 8-битных октетов. |
+
+Ответ имеет следующий синтаксис
+
+```
+versionSP status-codeSP reason-phrase CRLF
+*(header-field CRLF)
+CRLF
+[payload]
+```
+
+где
+
+|                                        |                                                              |
+| -------------------------------------- | ------------------------------------------------------------ |
+| `status-code = 3DIGIT`                 | Трехзначный код, определяющий статус ответа.                 |
+| `reason-phrase = *(HTAB / SP / VCHAR)` | Человеко-читаемый комментарий, соответствующая статусу. Реализация комментария может определять свои собственные фразы. см. [[RFC7230\]](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_2.html#biblio_RFC_7230) |
+
+Подробности здесь: [Общие аспекты DICOM WS](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_8.html)
 
 #### Search (QIDO-RS)
 
@@ -68,7 +133,7 @@ search-media-type =multipart/related; type="application/dicom+xml"/ dicom-json
 | Study's Instances         | /studies/{study}/instances{?search*}                 | M      | O     | relational   |
 | All Series                | /series{?parameter*}                                 | M      | O     | relational   |
 | Study's Series' Instances | /studies/{study}/series/{series}/instances{?search*} | M      | M     | hierarchical |
-| All Instances             | /instances{?search*}                                 | M      | O     | лrelational  |
+| All Instances             | /instances{?search*}                                 | M      | O     | relational   |
 
 где M (Mandatory) - обязательный, O (Optional) - необязательный
 
@@ -98,6 +163,7 @@ search-media-type =multipart/related; type="application/dicom+xml"/ dicom-json
 /studies?00230010=AcmeCompany&includefield=00231002&includefield=00231003
 /studies?00230010=AcmeCompany&00231001=001239&includefield=00231002&includefield=00231003
 ```
+
 
 
 Например, вот кусок метаданных из одного из наших демофайлов:
@@ -150,15 +216,17 @@ search-media-type =multipart/related; type="application/dicom+xml"/ dicom-json
 |          | Study Instance UID  | (0020,000D) |
 | Instance | Instance Number     | (0020,0013) |
 
-#### Retrieve
+#### Retrieve (WADO-RS)
 
 Стандарт на извлечение DICOM объектов [DICOM PS3.18 10.4](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_10.4.html)
 
-Стандарт на извлечение отдельных DICOM экземпляров [DICOM PS3.18 10.4](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_10.4.html)
+Стандарт на извлечение отдельных DICOM экземпляров [DICOM PS3.18 9](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_9.html)
 
 
 
 ![WADORS](img\WADORS.png)
+
+##### Извлечение DICOM объектов
 
 Позволяет получать конкретные исследования, серии и экземпляры по ссылкам. Этот запрос может возвращать экземпляры DICOM как в бинарном виде, так и в виде, более удобном для отображения.
 
@@ -288,13 +356,187 @@ OtherPatientIDsSequence.IssuerOfPatientIDQualifiersSequence.UniversalEntityID
 
 [Сводка по синтаксису элементов](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.3.html#table_8.3.1-1)
 
+###### Параметры визуализации запроса WADO-RS
+
+| **Key**    | **Value**               | **Description**                                              |
+| ---------- | ----------------------- | ------------------------------------------------------------ |
+| annotation | “patient” / “technique” | Добавить встроенные демографические данные / детали процедуры |
+| quality    | {n}                     | Качество изображения (коэффициент потерь)                    |
+| viewport   | vw,vh / sx,sy,sw,sh     | Ширина и высота, или обрезка изображения                     |
+| window     | centre,width,shape      | Центр диапазона градации серого цвета на изображении         |
+
+###### Допустимые форматы:
+
+Single Frame Image : image/jpeg, image/gif, image/png, image/jp2.
+
+Multi-frame Image: image/gif
+
+Video: video/mpeg, video/mp4, video/H265
+
+Text: text/html, text/plain, text/xml, text/rtf, application/pdf
+
+##### Извлечение отдельных DICOM экземпляров
+
+Служба  WADO-URI позволяет приложению извлекать экземпляры с помощью HTTP,  для этого сервер и приложение должны поддерживать параметры запроса, указанные в таблицах ниже.
+
+###### Обязательные параметры запроса экземпляра
+
+| Name        | Values | Usage      | Section       |                                                              |
+| ----------- | ------ | ---------- | ------------- | ------------------------------------------------------------ |
+|             |        | User Agent | Origin Server |                                                              |
+| requestType | "WADO" | M          | M             | requestType = %s"requestType=" token token       = "WADO"                                                                                   [Section 9.1.2.1.1](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_9.html#sect_9.1.2.1.1) |
+| studyUID    | uid    | M          | M             | study = %s"studyUID=" uid                                                                                           [Section 9.1.2.1.3](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_9.html#sect_9.1.2.1.3) |
+| seriesUID   | uid    | M          | M             | series = %s"seriesUID=" uid                                                                       [Section 9.1.2.1.3](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_9.html#sect_9.1.2.1.3) |
+| objectUID   | uid    | M          | M             | instance = %s"objectUID=" uid                                                                           [Section 9.1.2.1.4](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_9.html#sect_9.1.2.1.4) |
+
+###### Необязательные параметры запроса экземпляра
+
+| Key         | Values     | Usage      | Section       |                                                              |
+| ----------- | ---------- | ---------- | ------------- | ------------------------------------------------------------ |
+|             |            | User Agent | Origin Server |                                                              |
+| contentType | media-type | O          | O             | accept      = accept-name "=" 1#(media-type [weight]) accept-name = %s"accept"                                                                                                  [Section 8.3.3.1](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.3.3.html#sect_8.3.3.1) |
+| charset     | token      | O          | O             | character-set = "charset" "=" 1#(charset [weight])                                                                                              [Section 8.3.3.2](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.3.3.2.html) |
 
 
-#### Store
 
-Стандарт на хранение DICOM объектов [DICOM PS3.18 9](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_9.html)
+#### Store (STOW-RS)
 
+Стандарт на хранение DICOM объектов [DICOM PS3.18 10.5](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_10.5.html)
 
+![](img\STOWRS.png)
+
+Эта транзакция использует метод POST для хранения представлений исследований, серий и экземпляров, содержащихся в payload запроса.
+
+Типы store-запросов:
+
+| Verb | Path                | Description                                                  |
+| ---- | ------------------- | ------------------------------------------------------------ |
+| POST | {s}/studies         | Сохраняет набор представлений, которые могут иметь различные uid экземпляров исследования. |
+| POST | {s}/studies/{study} | Сохраняет набор представлений, принадлежащих одному и тому же исследованию, то есть каждое представление должно иметь один и тот же UID экземпляра исследования. |
+
+При создании контента потребуется предоставить уникальные идентификаторы для полей study, series и SOP UID экземпляра. Дополнительную информацию об уникальных идентификаторах можно найти в разделе 9 и приложении в к [PS 3.5](http://dicom.nema.org/medical/dicom/current/output/html/part05.html). Чтобы сгенерировать UID с помощью стандартной генерации UUID, нужно следовать описанным [здесь](http://www.itu.int/ITU-T/asn1/uuid.html),  правилам генерации OID.
+
+При загрузке содержимого необходимо указать класс SOP, который указывает на тип содержимого, внедренного в экземпляр DICOM. Например, класс изображений JPEG с потерей качества использует идентификатор “1.2.840.10008.1.2.4.50”. Другие типы определены в приложении A к [PS 3.6](http://dicom.nema.org/medical/dicom/current/output/html/part06.html).
+
+Запрос имеет следующий синтаксис:
+
+```
+POST SP "/" {/resource} SP version CRLF
+Accept: 1#media-type CRLF
+Content-Type: dicom-media-type CRLF
+(Content-Length: uint / Content-Encoding: encoding) CRLF
+*(header-field CRLF)
+CRLF
+payload
+```
+
+Store-транзакция не имеет параметров запроса (Query Parameters)
+
+###### Поля заголовка (требования к заголовкам [Section 8.4](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.4.html)):
+
+| Name             | Values     | Usage      | Description   |                                                              |
+| ---------------- | ---------- | ---------- | ------------- | ------------------------------------------------------------ |
+|                  |            | User Agent | Origin Server |                                                              |
+| Content-Type     | media-type | M| M| DICOM Media Type указывается, если есть  payload             |
+| Content-Length   | uint       | C| M| Должен присутствовать, если кодирование не применялось к payload |
+| Content-Encoding | encoding   | C| M| Должен присутствовать, если к payload применено кодирование |
+
+###### Содержимое (payload)
+
+Сообщения запроса и ответа могут иметь тела сообщений. Тело (если таковое имеется) HTTP-сообщения используется для передачи полезных данных (payload) сообщения. Тело сообщения идентично payload , если не было применено кодирование содержимого, как описано в [RFC7230](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_2.html#biblio_RFC_7230) [Section 3.3.1](http://tools.ietf.org/html/rfc7230#section-3.3.1).  Эта часть стандарта использует термин "payload" для обозначения тела сообщения до того, как к нему было применено какое-либо кодирование содержимого.
+
+Содержимое должно присутствовать и содержать одно или несколько представлений, указанных в поле заголовка Content-Type.
+
+Содержимое может иметь экземпляры из нескольких исследований, если UID экземпляра исследования не указан в целевом URI.
+
+Payload должен содержать либо [PS3.10](http://dicom.nema.org/medical/dicom/current/output/chtml/part10/PS3.10.html) SOP экземпляры, либо метаданные, сопровождаемые пакетными (bulkdata) данными. Экземпляры в бинарном виде кодируются в соотношении - отдельная часть сообщения на каждый экземпляр DICOM.
+
+Сообщение может содержать или не содержать payload. Payload может быть пустым, то есть его длина равна нулю. Если сообщение не содержит payload, то оно не должно содержать полей заголовка Content-Encoding или Content-Length. Если сообщение содержит payload, к которой было применено кодирование, то сообщение должно иметь поле Content-Encoding. Если сообщение содержит payload, к которому не было применено кодирование, то сообщение должно иметь поле Content-Length.
+
+Любое сообщение, содержащее payload, должно иметь соответствующее представление содержимого (Content Representation) [RFC7231](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_2.html#biblio_RFC_7231) [Section 3.1](http://tools.ietf.org/html/rfc7231#section-3.1) и поля заголовка payload (Payload Header Fields) [RFC7231](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_2.html#biblio_RFC_7231) [Section 3.3](http://tools.ietf.org/html/rfc7231#section-3.3). Любое сообщение с payload должно иметь поле заголовка Content-Type, которое определяет media type представления, содержащегося в payload. Media type определяет, является ли payload одинарным или составным (см. [Section 8.7](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.7.html)). Любое сообщение с payload должно содержать поле Content-Location. См. [RFC7231](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_2.html#biblio_RFC_7231)[Section 3.1.2.2](http://tools.ietf.org/html/rfc7231#section-3.1.2.2).
+
+Простой payload
+
+Payload, состоящий из одной части, содержит одно представление данных, которое описывается полями заголовка представления Content Representation Header Fields (см. [Section 8.4.3](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.4.3.html)), содержащимися в заголовке сообщения. Сообщение с простым payload должно иметь поле Content-Type с media-type этой единственной части.
+
+Составной payload
+
+Сообщение с составным payload содержит одно или несколько частей данных. Media type корневого элемента (см. [RFC2387](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_2.html#biblio_RFC_2387)) может быть задан полем заголовка Content-Type сообщения.
+
+Каждая часть в составных полезных данных должна начинаться со строки-разделителя, за которой следует поле Content-Type. Ниже приведен пример шаблона составного запроса либо ответа, содержащего составной payload:
+
+```
+request-line / response-line
+Content-Type: multipart-media-type CRLF
+Content-Location: "/" {/url} CRLF
+*(header-field CRLF)
+CRLF
+multipart-payload
+```
+
+Поле Content-Type header должно иметь multipart media-type. Например:
+
+```
+Content-Type: multipart/related; type=DQ root-media-type DQ; boundary="---boundary---"
+```
+
+Где
+
+|                      |                                                              |
+| -------------------- | ------------------------------------------------------------ |
+| multipart-media-type | media type [RFC2387](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_2.html#biblio_RFC_2387). |
+| root-media-type| media type корня, обычно первой части в payload |
+| boundary| задает строку-разделитель, которая служит границей между частями сообщения. |
+
+Каждая часть в составном payload должна начинаться с поля Boundary, за которым следует поле Content-Type. Могут присутствовать и другие поля, такие как Content-Location, и либо поле Content-Length, либо поле Content-Encoding, необязательно сопровождаемое другими полями заголовка.
+
+Если payload содержит метаданные (см. [Section 8.7.3.3.1](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.7.3.3.html#sect_8.7.3.3.1)) и Bulkdata (см. [Section 8.7.3.3.2](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.7.3.3.2.html)), то все части Metadata-сообщения, ссылающиеся на часть Bulkdata, должны предшествовать указанной части Bulkdata.
+
+Синтаксис составного payload:
+
+```
+multipart-payload = 1*(DASH boundary CRLF part CRLF) DASH boundary DASH
+```
+
+Где:
+
+```
+DASH         = "--"
+boundary     = 0*69(bchar / SP) bchar
+bchar        = DIGIT / ALPHA / "'" / "(" / ")" / "+" / "_"   ; The legal boundary characters
+             / "," / "-" / "." / "/" / ":" / "=" / "?"
+part         = Content-Type: media-type CRLF
+               Content-Location: url CRLF
+               (Content-Length: uint CRLF / Content-Encoding: encoding CRLF)
+               [Content-Description: text CRLF]
+               *(header-field CRLF)
+               CRLF
+               part-payload
+part-payload = *OCTET
+```
+
+В примере ниже, строка-разделитель "++++", и payload содержит три части: 
+
+```
+--++++CRLF
+Content-Type: media-type CRLF
+Content-Location: url CRLF
+(Content-Length: uint CRLF / Content-Encoding: encoding CRLF)
+[Content-Description: {description} CRLF]
+CRLF
+payload CRLF
+--++++CRLF
+Content-Type: media-type CRLF
+. . .
+payload CRLF
+--++++CRLF
+Content-Type: media-type CRLF
+. . .
+payload CRLF
+--++++--
+```
+
+Выше было сказано, что payload должен содержать либо SOP экземпляры, либо метаданные, сопровождаемые пакетными (bulkdata) данными. [Здесь](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.6.html#figure_8.6-1) показано соответствие между определением информационного объекта и составным  payload.
 
 #### Manage worklist items
 
