@@ -1,20 +1,10 @@
+[TOC]
+
 ### Введение
 
-Пока постановка задачи расплывчата и выдавать по метаданным файлы снимков - это одно, хранить для анализа - это другое. хранить так, чтоб нейросетка могла делать анализ и куда-то дописывать данные - это наверное третье, кроме того есть еще отдельная задача разметки снимков для автодиагностики и их тоже надо хранить по другому. Вообще общеизвестно, что в при разработке архитектуры СУБД первое что нужно понять - какие именно запросы пользователей планируется исполнять с её помощью. Важны их синтаксис и семантика. Например, учёт простого требования поддержки wild-card может сильно изменить предполагаемую без этого требования архитектуру.
+Думаю, что это будет некий документ со ссылками, который можно будет прочесть, вникнуть в задачу и поставить её более конкретно, скорее всего в процессе детализации автоматом родится и схема хранения DICOM изображений. 
 
-Пока мы плаваем в постановке, отвожу какое-то время на исследование задачи вообще. Логика моих действий пока следующая. Я иду с двух сторон: сверху - по стандарту и пытаюсь выцепить и понять куски, относящиеся к задаче хранения и анализа и снизу - ищу примеры DICOM-вьюеров и куски веб-сервисов с открытым исходным кодом, из которых пытаюсь понять "как люди делают". 
-
-Исходя из постановки задачи, пока решил обращать внимание на: 
-
-1) хранение, обработку и извлечение данных преимущественно по стандарту DICOM для медицинской визуализации именно в веб и облачных хранилищах;
-
-2) что пишут про искусственный интеллект (ИИ) и DICOM (в части работы с данными);
-
-3) разметку изображений для автоматизированного анализа и помощи в постановке диагноза (в части работы с данными).
-
-Думаю, что это будет некий документ со ссылками, который можно будет прочесть, вникнуть в задачу и поставить более конкретно, скорее всего в процессе детализации автоматом родится и схема хранения. 
-
-### Перевод терминов(правильно-ли?)
+### Перевод терминов
 
 > studies - исследования
 >
@@ -52,7 +42,9 @@ DICOMweb™ - это стандарт DICOM для веб-медицинской
 
 Каждая транзакция это пара запрос/ответ. 
 
-![](C:\temp\mis\Investigation\img\PS3.18_8.1-1.svg)
+![](img\PS3.18_8.1-1.svg)
+
+##### Синтаксис запроса
 
 Запрос имеет следующий синтаксис:
 
@@ -74,6 +66,8 @@ CRLF
 | `CRLF = %x0D.0A`                                             | Код US-ASCII возврата каретки (%x0D) и перевода строки (%x0A). |
 | `*(header-field CRLF)`                                       | Ноль или более полей заголовка, за каждым из которых следует разделитель CRLF. |
 | `[payload] = *OCTET / multipart-payload`                     | Необязательный payload содержащий ноль или несколько 8-битных октетов. |
+
+##### Синтаксис ответа
 
 Ответ имеет следующий синтаксис
 
@@ -101,7 +95,9 @@ CRLF
 
 Запрос на основе идентификатора для объектов DICOM (QIDO) позволяет искать исследования, серии и экземпляры по идентификатору пациента (patient ID) и получать их уникальные идентификаторы для дальнейшего использования (т. е. для получения их визуализированных представлений).
 
-Пример синтаксиса:
+##### Синтаксис Search-запроса
+
+Пример синтаксиса Search-запроса:
 
 ```
 GET SP "/" {/resource} {?search*} SP version CRLF
@@ -116,7 +112,7 @@ CRLF
 search-media-type =multipart/related; type="application/dicom+xml"/ dicom-json
 ```
 
-Типы search-запросов:
+##### Типы Search-запросов:
 
 | Verb | Path                                            | Description                     |
 | ---- | ----------------------------------------------- | ------------------------------- |
@@ -124,7 +120,7 @@ search-media-type =multipart/related; type="application/dicom+xml"/ dicom-json
 | GET  | {s}/studies/{study}/series?…                    | Запрос для серий в исследовании |
 | GET  | {s}/studies/{study}/series/{series}/instances?… | Запрос для экземпляров в сериях |
 
-Возможные вариации запроса в зависимости от               
+##### Возможные вариации запроса
 
 | Resource                  | URI Template                                         | Native | Proxy | Query Type   |
 | ------------------------- | ---------------------------------------------------- | ------ | ----- | ------------ |
@@ -164,45 +160,7 @@ search-media-type =multipart/related; type="application/dicom+xml"/ dicom-json
 /studies?00230010=AcmeCompany&00231001=001239&includefield=00231002&includefield=00231003
 ```
 
-
-
-Например, вот кусок метаданных из одного из наших демофайлов:
-###### DataDemo
-
-`(0008, 0005) Specific Character Set              CS: 'ISO_IR 100'`
-`(0008, 0008) Image Type                          CS: ['DERIVED', 'PRIMARY', 'AXIAL', 'CT_SOM5 MPR']`
-`(0008, 0016) SOP Class UID                       UI: CT Image Storage`
-`(0008, 0018) SOP Instance UID                    UI: 1.3.12.2.1107.5.1.4.59574.30000020010906365700600020656`
-`(0008, 0020) Study Date                          DA: '20200109'`
-`(0008, 0021) Series Date                         DA: '20200109'`
-`(0008, 0022) Acquisition Date                    DA: '20200109'`
-`(0008, 0023) Content Date                        DA: '20200109'`
-`(0008, 0030) Study Time                          TM: '111357.988000'`
-`(0008, 0031) Series Time                         TM: '130051.335000'`
-`(0008, 0032) Acquisition Time                    TM: '111709.524986'`
-`(0008, 0033) Content Time                        TM: '111709.524986'`
-`(0008, 0050) Accession Number                    SH: ''`
-`(0008, 0060) Modality                            CS: 'CT'`
-`(0008, 0070) Manufacturer                        LO: 'SIEMENS'`
-`(0008, 0080) Institution Name                    LO: 'Clinika'`
-`(0008, 0081) Institution Address                 ST: 'Volgogradskiy\r\nMoscow/3791ae/\r\nDistrict\r\nRU'`
-`(0008, 0090) Referring Physician's Name          PN: ''`
-`(0008, 1010) Station Name                        SH: 'CTAWP00000'`
-`(0008, 1030) Study Description                   LO: 'Abdomen^Thor_AbdMultiPhase (Adult)'`
-`(0008, 103e) Series Description                  LO: 'ThorRoutine  1.5  MPR  cor'`
-`(0008, 1050) Performing Physician's Name         PN: 'Ivanova E.N.'`
-`(0008, 1070) Operators' Name                     PN: 'PETROVA A.YU.'`
-`(0008, 1090) Manufacturer's Model Name           LO: 'SOMATOM Perspective'`
-`(0008, 1140)  Referenced Image Sequence   1 item(s) ----`
-   `(0008, 1150) Referenced SOP Class UID            UI: CT Image Storage`
-
-   `(0008, 1155) Referenced SOP Instance UID         UI: 1.3.12.2.1107.5.1.4.59574.30000020010906365700600020602`
-
-`(0008, 2112)  Source Image Sequence   1 item(s) ----`
-   `(0008, 1150) Referenced SOP Class UID            UI: 1.3.12.2.1107.5.9.1`
-   `(0008, 1155) Referenced SOP Instance UID         UI: 1.3.12.2.1107.5.1.4.59574.30000020010904503663600002891`
-
-​    Значения в скобочках - это теги из словаря - классификатора, в частности по ним и происходит поиск.   Они собраны в словаре в некоторую понятную иерархию: http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_10.6.html#table_10.6.1-5
+Значения в скобочках - это теги из словаря - классификатора, в частности по ним и происходит поиск.   Они собраны в словаре в некоторую понятную иерархию: http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_10.6.html#table_10.6.1-5
 
 | IE Level | Attribute Name      | Tag         |
 | -------- | ------------------- | ----------- |
@@ -230,7 +188,7 @@ search-media-type =multipart/related; type="application/dicom+xml"/ dicom-json
 
 Позволяет получать конкретные исследования, серии и экземпляры по ссылкам. Этот запрос может возвращать экземпляры DICOM как в бинарном виде, так и в виде, более удобном для отображения.
 
-###### Пример синтаксиса Retrive-запроса
+##### Синтаксис Retrive-запроса
 ```
 GET SP "/" {/resource} {?parameter*} SP versionCRLF
 Accept: 1#media-type CRLF
@@ -259,7 +217,7 @@ accept      = accept-name "=" 1#(media-type [weight])
 accept-name = %s"accept"
 ```
 
-Типы retrive-запросов:
+##### Типы Retrive-запросов
 
 
 | Verb | Path                                                         | Description                                            |
@@ -323,7 +281,7 @@ attribute = simple-attribute / sequence-attribute
 
 A simple-attribute is a single Data Element Tag or Keyword 
 
-simple-attribute это простые элементы keyword или tag, которые не помечены как последовательность значением SQ: например,в [примере данных](#datademo) 
+simple-attribute это простые элементы keyword или tag, которые не помечены как последовательность значением SQ: например,в [примере данных](#приложение 1. пример данных) 
 
 `(0008, 1050) Performing Physician's Name         PN: 'Ivanova E.N.'`
 
@@ -356,7 +314,7 @@ OtherPatientIDsSequence.IssuerOfPatientIDQualifiersSequence.UniversalEntityID
 
 [Сводка по синтаксису элементов](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.3.html#table_8.3.1-1)
 
-###### Параметры визуализации запроса WADO-RS
+###### Параметры визуализации Retrive-запроса
 
 | **Key**    | **Value**               | **Description**                                              |
 | ---------- | ----------------------- | ------------------------------------------------------------ |
@@ -365,7 +323,7 @@ OtherPatientIDsSequence.IssuerOfPatientIDQualifiersSequence.UniversalEntityID
 | viewport   | vw,vh / sx,sy,sw,sh     | Ширина и высота, или обрезка изображения                     |
 | window     | centre,width,shape      | Центр диапазона градации серого цвета на изображении         |
 
-###### Допустимые форматы:
+###### Допустимые форматы
 
 Single Frame Image : image/jpeg, image/gif, image/png, image/jp2.
 
@@ -407,7 +365,7 @@ Text: text/html, text/plain, text/xml, text/rtf, application/pdf
 
 Эта транзакция использует метод POST для хранения представлений исследований, серий и экземпляров, содержащихся в payload запроса.
 
-Типы store-запросов:
+##### Типы Store-запросов
 
 | Verb | Path                | Description                                                  |
 | ---- | ------------------- | ------------------------------------------------------------ |
@@ -417,6 +375,8 @@ Text: text/html, text/plain, text/xml, text/rtf, application/pdf
 При создании контента потребуется предоставить уникальные идентификаторы для полей study, series и SOP UID экземпляра. Дополнительную информацию об уникальных идентификаторах можно найти в разделе 9 и приложении в к [PS 3.5](http://dicom.nema.org/medical/dicom/current/output/html/part05.html). Чтобы сгенерировать UID с помощью стандартной генерации UUID, нужно следовать описанным [здесь](http://www.itu.int/ITU-T/asn1/uuid.html),  правилам генерации OID.
 
 При загрузке содержимого необходимо указать класс SOP, который указывает на тип содержимого, внедренного в экземпляр DICOM. Например, класс изображений JPEG с потерей качества использует идентификатор “1.2.840.10008.1.2.4.50”. Другие типы определены в приложении A к [PS 3.6](http://dicom.nema.org/medical/dicom/current/output/html/part06.html).
+
+##### Синтаксис Store-запросов
 
 Запрос имеет следующий синтаксис:
 
@@ -432,7 +392,7 @@ payload
 
 Store-транзакция не имеет параметров запроса (Query Parameters)
 
-###### Поля заголовка (требования к заголовкам [Section 8.4](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.4.html)):
+Поля заголовка (требования к заголовкам [Section 8.4](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.4.html)):
 
 | Name             | Values     | Usage      | Description   |                                                              |
 | ---------------- | ---------- | ---------- | ------------- | ------------------------------------------------------------ |
@@ -441,7 +401,7 @@ Store-транзакция не имеет параметров запроса (
 | Content-Length   | uint       | C| M| Должен присутствовать, если кодирование не применялось к payload |
 | Content-Encoding | encoding   | C| M| Должен присутствовать, если к payload применено кодирование |
 
-###### Содержимое (payload)
+##### Содержимое (payload)
 
 Сообщения запроса и ответа могут иметь тела сообщений. Тело (если таковое имеется) HTTP-сообщения используется для передачи полезных данных (payload) сообщения. Тело сообщения идентично payload , если не было применено кодирование содержимого, как описано в [RFC7230](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_2.html#biblio_RFC_7230) [Section 3.3.1](http://tools.ietf.org/html/rfc7230#section-3.3.1).  Эта часть стандарта использует термин "payload" для обозначения тела сообщения до того, как к нему было применено какое-либо кодирование содержимого.
 
@@ -449,17 +409,17 @@ Store-транзакция не имеет параметров запроса (
 
 Содержимое может иметь экземпляры из нескольких исследований, если UID экземпляра исследования не указан в целевом URI.
 
-Payload должен содержать либо [PS3.10](http://dicom.nema.org/medical/dicom/current/output/chtml/part10/PS3.10.html) SOP экземпляры, либо метаданные, сопровождаемые пакетными (bulkdata) данными. Экземпляры в бинарном виде кодируются в соотношении - отдельная часть сообщения на каждый экземпляр DICOM.
+Payload должен содержать либо [PS3.10](http://dicom.nema.org/medical/dicom/current/output/chtml/part10/PS3.10.html) SOP экземпляры, либо метаданные, сопровождаемые пакетными (bulkdata) данными. [Здесь](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.6.html#figure_8.6-1) показано соответствие между определением информационного объекта и составным  payload.
 
 Сообщение может содержать или не содержать payload. Payload может быть пустым, то есть его длина равна нулю. Если сообщение не содержит payload, то оно не должно содержать полей заголовка Content-Encoding или Content-Length. Если сообщение содержит payload, к которой было применено кодирование, то сообщение должно иметь поле Content-Encoding. Если сообщение содержит payload, к которому не было применено кодирование, то сообщение должно иметь поле Content-Length.
 
 Любое сообщение, содержащее payload, должно иметь соответствующее представление содержимого (Content Representation) [RFC7231](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_2.html#biblio_RFC_7231) [Section 3.1](http://tools.ietf.org/html/rfc7231#section-3.1) и поля заголовка payload (Payload Header Fields) [RFC7231](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_2.html#biblio_RFC_7231) [Section 3.3](http://tools.ietf.org/html/rfc7231#section-3.3). Любое сообщение с payload должно иметь поле заголовка Content-Type, которое определяет media type представления, содержащегося в payload. Media type определяет, является ли payload одинарным или составным (см. [Section 8.7](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.7.html)). Любое сообщение с payload должно содержать поле Content-Location. См. [RFC7231](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_2.html#biblio_RFC_7231)[Section 3.1.2.2](http://tools.ietf.org/html/rfc7231#section-3.1.2.2).
 
-Простой payload
+###### Простой payload
 
 Payload, состоящий из одной части, содержит одно представление данных, которое описывается полями заголовка представления Content Representation Header Fields (см. [Section 8.4.3](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.4.3.html)), содержащимися в заголовке сообщения. Сообщение с простым payload должно иметь поле Content-Type с media-type этой единственной части.
 
-Составной payload
+###### Составной payload
 
 Сообщение с составным payload содержит одно или несколько частей данных. Media type корневого элемента (см. [RFC2387](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_2.html#biblio_RFC_2387)) может быть задан полем заголовка Content-Type сообщения.
 
@@ -492,7 +452,7 @@ Content-Type: multipart/related; type=DQ root-media-type DQ; boundary="---bounda
 
 Если payload содержит метаданные (см. [Section 8.7.3.3.1](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.7.3.3.html#sect_8.7.3.3.1)) и Bulkdata (см. [Section 8.7.3.3.2](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.7.3.3.2.html)), то все части Metadata-сообщения, ссылающиеся на часть Bulkdata, должны предшествовать указанной части Bulkdata.
 
-Синтаксис составного payload:
+###### Синтаксис составного payload:
 
 ```
 multipart-payload = 1*(DASH boundary CRLF part CRLF) DASH boundary DASH
@@ -536,17 +496,100 @@ payload CRLF
 --++++--
 ```
 
-Выше было сказано, что payload должен содержать либо SOP экземпляры, либо метаданные, сопровождаемые пакетными (bulkdata) данными. [Здесь](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.6.html#figure_8.6-1) показано соответствие между определением информационного объекта и составным  payload.
+Запросы метаданных кодируются как XML-сообщения, JSON- сообщения, а запросы с Bulkdata либо как сжатые либо как несжатые пиксельные данные.
 
-#### Manage worklist items
+XML-сообщения должны соответствовать собственной модели DICOM, определенной в [PS3.19](http://dicom.nema.org/medical/dicom/current/output/chtml/part19/PS3.19.html), в соотношении одна часть сообщения на один XML-объект, все JSON- сообщения кодируются в виде массива объектов модели DICOM JSON, определенных в [Annex F](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_F.html)  в одной части сообщения. 
+
+Bulkdata (за исключением элемента Encapsulated Document (0042,0011)) и несжатые пиксельные данные кодируются в формате Little-Endian с использованием типа носителя application/octet-stream в соотношении одна часть сообщения на каждый элемент Bulkdata. Сжатые пиксельные данные должны быть закодированы одним из двух способов: однокадровые пиксельные данные, закодированные с использованием однокадрового media type (одна часть сообщения) либо многокадровые или видеопиксельные данные, закодированные с использованием многокадрового media type (несколько кадров в одной части сообщения). Несжатые данные Bulkdata должны быть закодированы как application / octet-stream. Элемент Encapsulated Document (0042,0011) кодируется посредством media-type из словаря MIME Type Encapsulated Document  (0042,0012) Attribute в соотношении одно сообщение на каждый элемент.
+
+#### Manage worklist items (UPS-RS)
 
 Стандарт на ведение реестра элементов [DICOM PS3.18 11](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_11.html)
 
+В стандарте описаны требования к Unified Procedure Step (UPS), который позволяет клиентам управлять рабочими процессами (Workitems). Сервис, который управляет списками Worklists  называется  Worklist Service. Каждый Workitem представляет собой шаг рабочей процедуры. Стандарт также описывает, как работают уведомления (включая подписки). ![UPSRS](img\UPSRS.png)
 
+##### Типы UPS-RS-запросов:
+
+| Verb   | Path                                                         | Description                            |
+| ------ | ------------------------------------------------------------ | -------------------------------------- |
+| POST   | {s}/workitems{?AffectedSOPInstanceUID}                       | Создать элемент рабочего процесса (РП) |
+| POST   | {s}/workitems/{instance}{?transaction}                       | Обновить элемент РП                    |
+| GET    | {s}/workitems{?query*}                                       | Поиск элементов РП                     |
+| GET    | {s}/workitems/{instance}                                     | Получение элементов РП                 |
+| PUT    | {s}/workitems/{instance}/state                               | Изменить состояние элемента РП         |
+| POST   | {s}/workitems/{instance}/cancelrequest                       | Отменить элемент РП                    |
+| OST    | {s}/workitems/{instance}/subscribers/{AETitle}{?deletionlock} | Создать подписку на уведомления        |
+| POST   | {s}/workitems/1.2.840.10008.5.1.4.34.5/                      | Приостановить подписку на уведомления  |
+| DELETE | {s}/workitems/{instance}/subscribers/{AETitle}               | Удалить подписку на уведомления        |
+| GET    | {s}/subscribers/{AETitle}                                    | Открыть канал подписки                 |
+| N/A    | N/A                                                          | Послать отчет о событии                |
+
+Сервис определяет следующие три ресурса:
+
+|              |                                                              |
+| ------------ | ------------------------------------------------------------ |
+| worklist     | Коллекция Workitem-ов                                        |
+| workitem     | Подмножество данных, содержащих Attributes определенные [здесь](http://dicom.nema.org/medical/dicom/current/output/chtml/part04/sect_CC.2.5.html#sect_CC.2.5.1.3). |
+| subscription | Ресурс, который определяет подписчика Subscriber, кому следует отправлять уведомления об изменениях состояния ресурса. |
+
+В Worklist Service, Workitem идентифицируется по Workitem UID,  который соответствует Affected SOP Instance UID и Requested SOP  Instance UID отраженным в [PS3.4](http://dicom.nema.org/medical/dicom/current/output/chtml/part04/PS3.4.html) UPS Service.
+
+В определениях ресурсов повсеместно используются следующие переменные шаблона URI [Chapter 11](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_11.html).
+
+|            |                                               |
+| ---------- | --------------------------------------------- |
+| {workitem} | Workitem UID.                                 |
+| {aetitle}  | The Application Entity Title of a Subscriber. |
+
+##### Шаблоны URI
+
+Шаблоны URI определяются в таблице ниже
+
+| Resource                       | URI Template                                                | Description                                                  |
+| ------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------ |
+| Worklist                       | /                                                           | Баовый URI сервиса Worklist Service.  Worklist содержит и управляет коллекцией Workitems в соотношении один Worklist на сервис. |
+| All Workitems                  | /workitems                                                  | Вся коллекция рабочих элементов в Worklist.                  |
+| Workitem                       | /workitems/{workitem}                                       | Простой Workitem.                                            |
+| Workitem State                 | /workitems/{workitem}/state                                 | Используется для изменения состояния Workitem.               |
+| Workitem Request Cancellation  | /workitems/{workitem}/cancelrequest                         | используется для отмены Workitem.                            |
+| Workitem Subscription          | /workitems/{workitem}/subscribers/{aetitle}                 | Подписка на Workitem.                                        |
+| Worklist Subscription          | /workitems/1.2.840.10008.5.1.4.34.5/subscribers/{aetitle}   | Подписка на Worklist                                         |
+| Filtered Worklist Subscription | /workitems/1.2.840.10008.5.1.4.34.5.1/subscribers/{aetitle} |                                                              |
+
+Экземпляры UPS могут использоваться для представления различных запланированных задач, таких как обработка изображений, контроль качества, компьютерная обработка изображений , интерпретация, транскрипция, проверка отчета или печать.
+
+Экземпляр UPS может содержать сведения о запрошенной задаче, например, когда она должна быть выполнена, или коды Workitem, описывающие запрошенные действия. UPS может также содержать сведения о вводимой информации, необходимой исполнителю для выполнения задачи, и выводимой исполнителем информации, например: текущие изображения, предыдущие изображения, отчеты, видео.
 
 #### Capabilities
 
 Стандарт на возможности (?) [DICOM PS3.18 8.9](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.9.html)
+
+По сути, это о том, как вызвать man по системе.
+
+![CAPABILITIES](img\CAPABILITIES.png)
+
+##### Типы Capability-запроса
+
+| Verb    | Path      | Description                       |
+| ------- | --------- | --------------------------------- |
+| OPTIONS | {s}/(any) | Получить обслуживание cabailities |
+
+Эта транзакция извлекает описание возможностей (см. [Annex H](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_H.html)), которое представляет собой машиночитаемое описание сервисов, реализуемых исходным сервером. Все услуги RESTful, определенные настоящей частью стандарта, должны осуществлять данную транзакцию.
+
+##### Синтаксис Capability-запроса
+
+Capability-запрос имеет следующий синтаксис:
+
+```
+OPTIONS SP / SP version CRLF
+Accept: 1#media-type CRLF
+*(header-field CRLF)
+CRLF
+```
+
+Capabilities-описание представляет собой документ на языке Web Application Description Language ([WADL](https://www.w3.org/Submission/wadl/)). Информация о том, какие именно элементы должны поддерживаться этой транзакцией, приведены в [таблице H-1](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_H.html#table_H-1).
+
+
 
 ### Искусственный интеллект (ИИ) и DICOM
 
@@ -566,3 +609,44 @@ TODO
 https://qiicr.gitbooks.io/dicom4qi/content/index.html
 
 TODO
+
+
+
+### Приложение 1. Пример данных
+
+```
+(0008, 0005) Specific Character Set              CS: 'ISO_IR 100'
+(0008, 0008) Image Type                          CS: ['DERIVED', 'PRIMARY', 'AXIAL', 'CT_SOM5 MPR']
+(0008, 0016) SOP Class UID                       UI: CT Image Storage
+(0008, 0018) SOP Instance UID                    UI: 1.3.12.2.1107.5.1.4.59574.30000020010906365700600020656
+(0008, 0020) Study Date                          DA: '20200109'
+(0008, 0021) Series Date                         DA: '20200109'
+(0008, 0022) Acquisition Date                    DA: '20200109'
+(0008, 0023) Content Date                        DA: '20200109'
+(0008, 0030) Study Time                          TM: '111357.988000'
+(0008, 0031) Series Time                         TM: '130051.335000'
+(0008, 0032) Acquisition Time                    TM: '111709.524986'
+(0008, 0033) Content Time                        TM: '111709.524986'
+(0008, 0050) Accession Number                    SH: ''
+(0008, 0060) Modality                            CS: 'CT'
+(0008, 0070) Manufacturer                        LO: 'SIEMENS'
+(0008, 0080) Institution Name                    LO: 'Clinika'
+(0008, 0081) Institution Address                 ST: 'Volgogradskiy\r\nMoscow/3791ae/\r\nDistrict\r\nRU'
+(0008, 0090) Referring Physician's Name          PN: ''
+(0008, 1010) Station Name                        SH: 'CTAWP00000'
+(0008, 1030) Study Description                   LO: 'Abdomen^Thor_AbdMultiPhase (Adult)'
+(0008, 103e) Series Description                  LO: 'ThorRoutine  1.5  MPR  cor'
+(0008, 1050) Performing Physician's Name         PN: 'Ivanova E.N.'
+(0008, 1070) Operators' Name                     PN: 'PETROVA A.YU.'
+(0008, 1090) Manufacturer's Model Name           LO: 'SOMATOM Perspective'
+(0008, 1140)  Referenced Image Sequence   1 item(s) ----
+   (0008, 1150) Referenced SOP Class UID            UI: CT Image Storage
+
+   (0008, 1155) Referenced SOP Instance UID         UI: 1.3.12.2.1107.5.1.4.59574.30000020010906365700600020602
+
+(0008, 2112)  Source Image Sequence   1 item(s) ----
+   (0008, 1150) Referenced SOP Class UID            UI: 1.3.12.2.1107.5.9.1
+   (0008, 1155) Referenced SOP Instance UID         UI: 1.3.12.2.1107.5.1.4.59574.30000020010904503663600002891
+```
+
+   
