@@ -42,7 +42,7 @@ DICOMweb™ - это стандарт DICOM для веб-медицинской
 
 Каждая транзакция это пара запрос/ответ. 
 
-![](img\PS3.18_8.1-1.svg)
+![img](img/PS3.18_8.1-1.svg)
 
 ##### Синтаксис запроса
 
@@ -182,7 +182,7 @@ search-media-type =multipart/related; type="application/dicom+xml"/ dicom-json
 
 
 
-![WADORS](img\WADORS.png)
+![WADORS](img/WADORS.png)
 
 ##### Извлечение DICOM объектов
 
@@ -361,7 +361,7 @@ Text: text/html, text/plain, text/xml, text/rtf, application/pdf
 
 Стандарт на хранение DICOM объектов [DICOM PS3.18 10.5](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_10.5.html)
 
-![](img\STOWRS.png)
+![STOWRS](img/STOWRS.png)
 
 Эта транзакция использует метод POST для хранения представлений исследований, серий и экземпляров, содержащихся в payload запроса.
 
@@ -506,7 +506,8 @@ Bulkdata (за исключением элемента Encapsulated Document (00
 
 Стандарт на ведение реестра элементов [DICOM PS3.18 11](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_11.html)
 
-В стандарте описаны требования к Unified Procedure Step (UPS), который позволяет клиентам управлять рабочими процессами (Workitems). Сервис, который управляет списками Worklists  называется  Worklist Service. Каждый Workitem представляет собой шаг рабочей процедуры. Стандарт также описывает, как работают уведомления (включая подписки). ![UPSRS](img\UPSRS.png)
+В стандарте описаны требования к Unified Procedure Step (UPS), который позволяет клиентам управлять рабочими процессами (Workitems). Сервис, который управляет списками Worklists  называется  Worklist Service. Каждый Workitem представляет собой шаг рабочей процедуры. Стандарт также описывает, как работают уведомления (включая подписки).
+![UPSRS](img/UPSRS.png)
 
 ##### Типы UPS-RS-запросов:
 
@@ -566,7 +567,7 @@ Bulkdata (за исключением элемента Encapsulated Document (00
 
 По сути, это о том, как вызвать man по системе.
 
-![CAPABILITIES](img\CAPABILITIES.png)
+![CAPABILITIES](img/CAPABILITIES.png)
 
 ##### Типы Capability-запроса
 
