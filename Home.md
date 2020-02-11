@@ -32,6 +32,111 @@
 >
 > SOP - Service-Object Pair (SOP) . Класс, который определяется через объединение IOD и DIMSE. Определение класса SOP содержит правила и семантику, которые могут ограничить использование сервисов в DIMSE Service Group или атрибутов IOD.  Примеры: SOP UID = "1.2.840.10008.5.1.4.1.1.2", SOP name = "CT Image Storage".
 
+### PACS-сервер
+
+#### PACS-система
+
+**PACS **[wiki](https://ru.wikipedia.org/wiki/PACS) ([англ.](https://ru.wikipedia.org/wiki/Английский_язык) ***P**icture **A**rchiving and **C**ommunication **S**ystem*) — системы передачи и [архивации](https://ru.wikipedia.org/wiki/Архив) [DICOM](https://ru.wikipedia.org/wiki/DICOM) изображений, предполагают создание специальных удалённых архивов на [DICOM Server](https://ru.wikipedia.org/wiki/PACS#DICOM_Server)-ах, где весьма объемный архив может длительное время существовать в  «горячем» виде и быть быстро доступным для поиска и просмотра  интересующей информации по [DICOM](https://ru.wikipedia.org/wiki/DICOM) сети.
+
+Архитектура PACS представляет медицинскую информационную систему, построенную по технологии DICOM [Клиент-сервер](https://ru.wikipedia.org/wiki/Клиент-сервер) ([Client/Server](https://en.wikipedia.org/wiki/Client-server)), базирующуюся на стандарте [DICOM](https://ru.wikipedia.org/wiki/DICOM) и состоящую из взаимосвязанных компонентов:
+
+- медицинского DICOM оборудования **DICOM Client** — *Service Class User (**SCU**)*,
+- одного (обязательно) или нескольких **DICOM Server**-ов — *Service Class Provider (**SCP**)*,
+- одной или несколько **Рабочих Диагностических DICOM Станций** — *Service Class User (**SCU**)*,
+- одного или нескольких **DICOM Print**-еров (не обязательно) — *Print Management Service Class*
+
+которые в совокупности составляют основу *Радиологической Информационной Системы* **[RIS](https://en.wikipedia.org/wiki/Radiology_Information_System)** (**R**adiology **I**nformation **S**ystem), являющуюся частью  *Клинической Информационной Системы* **[HIS](https://en.wikipedia.org/wiki/Hospital_information_system)** (**H**ospital **I**nformation **S**ystem).
+
+#### Задачи PACS-системы
+
+В любом диагностическом центре есть диагностическое оборудование: МРТ-,  КТ-томографы, УЗИ-станции или ЭКГ-аппараты (любое из этих устройств в  терминах протокола DICOM называется Modality) и ПО для диагностики. Получив изображения на томографе, необходимо отправить их на станцию  диагностики. Очевидно, что для этого необходимо некое интегрирующее  звено, которое собирает изображения с томографов, УЗИ-станций,  ЭКГ-аппаратов, умеет производить по ним поиск и передавать изображения  по сети. Таким звеном и являются PACS-сервера (взято c [habr](https://habr.com/ru/post/193134/)):
+
+![img](https://habrastorage.org/storage3/d5e/06f/470/d5e06f47032144c9530aa97848bff4da.jpg)
+
+
+
+Для взаимодействия разнокачественного медицинского  оборудования необходим единый протокол. И как раз таким протоколом  выступает [DICOM](http://medical.nema.org/) (*Digital Imaging and Communications in Medicine*), который за последние 20 лет был серьёзно усовершенствован, что  позволило легко интегрировать медицинское оборудование в общую  информационную систему. Практически все производители медицинского  оборудования следуют этому протоколу. 
+
+#### PACS-сервер (DICOM-сервер)
+
+**DICOM Server** — *DICOM Сервер* представляет собой программно-аппаратный комплекс.
+
+*DICOM Сервер* обеспечивает сохранение информации о  пациенте, его исследованиях, DICOM сериях и изображениях, находящихся в  этих DICOM сериях (файлах).
+
+Сервер обрабатывает запросы от *DICOM Клиент*-ов, поступивших по [DICOM Протокол](https://ru.wikipedia.org/wiki/DICOM#DICOM_Network_Protocol)-у, и отправляет результаты обработки запросившему их *DICOM Клиент*-у по тому же протоколу.
+
+Работа *DICOM Сервер*-а начинается с разбора DICOM команд и  DICOM файлов на компоненты, значимые описания компонентов которых  сохраняются в Базе Данных.
+
+По запросу *DICOM Клиент*-а *DICOM Сервер* пересылает ему DICOM файлы, используя для этого *DICOM Протокол*.
+
+далее под PACS-сервером я буду понимать именно  DICOM Сервер.
+
+Любое взаимодействие рабочих станций с PACS-системой является  клиент-серверным, поэтому все операции также реализованы в двух вариантах — клиентском и серверном. Однако для облачного хранения (которое мы подразумеваем) помимо клиент-серверного протокола предлагается [DICOMweb™](#DICOMweb) - DICOM стандарт для web-based медицинских изображений, что по сути нам и надо. 
+
+#### Основные команды, которые должен поддерживать PACS-сервер
+
+**C-ECHO** – команда, позволяющая узнать доступность клиента в сети, т.е. проверяет наличие DICOM-соединения между двумя DICOM-устройствами.
+
+**C-FIND** — команда, позволяющая производить поиск DICOM-элементов или DICOM-файлов пациентов на разных уровнях. То есть фактически существует четыре вида команды  С-FIND: C-FIND на уровне PATIENT, на уровне STUDY, на уровне SERIES и на уровне IMAGE. 
+
+**С-GET**– команда, позволяющая скачивать считывает DICOM-элементы пациентов с выбранного DICOM-устройства. Умеет загружать изображения без установления  нового соединения и, следовательно, без необходимости поднимать сервер  на клиентской стороне
+
+**С-STORE** — команда, позволяющая сохранять DICOM-элементы или DICOM-файлы на выбранном DICOM-устройстве (PACS-сервере) в формате DCM. 
+
+**С-MOVE** — команда, позволяющая скопировать (перенести) DICOM-элементы или DICOM-файлы пациентов с одного DICOM-устройства на другое. Команда передаётся вызывающей  станцией (source) на PACS и в ней указывается, на какую станцию  (destination) необходимо загрузить изображения. В частном случае, если  source=destination, то происходит просто скачивание файлов. 
+
+Команда C-MOVE является более универсальной по сравнению с командой  С-GET, позволяющей только скачивать изображения. С-MOVE умеет скачивать  изображения не только на свою станцию, но и на любую другую. В команде  указывается AETitle станции, на которую требуется загрузить изображения. AETitle – это имя клиента, обычно большими буквами (например,  CLIENT_SCU). Оно устанавливается при запуске dicom-listener'а (сервера).
+
+![img](https://habrastorage.org/storage3/987/198/0e4/9871980e47c0b42776b3dbe639c3cc87.jpg)
+
+
+То есть клиент, инициализирующий команду С-MOVE на PACS-сервер, должен у себя запустить мини-PACS, позволяющий принимать только команду С-STORE. А PACS-сервер в свою очередь должен при команде С-MOVE установить новое соединение с клиентом, поднять изображения из хранилища и выполнить для каждого из низ клиентскую версию команды С-STORE обратно на клиент.  Кстати, только команда С-MOVE позволяет передавать как сжатые  изображения (JPEG), так и несжатые за счёт установления нового  соединения.
+
+Существуют ещё операции с префиксом **'N-'(N-CREATE,  N-SET, N-GET** и др.), которые выполняются в рамках какой-то более общей  операции (выставляют статусы, информируют о начале исследования и др.), а также операция **SET**, которая устанавливает DICOM-элементы на выбранном DICOM-устройстве.
+
+#### Обзор PACs-серверов (в процессе написания)
+
+Основной упор на opensource решения. 
+
+
+
+|                                                              |                                                              |
+| ------------------------------------------------------------ | ------------------------------------------------------------ |
+| [Orthanc](http://www.orthanc-server.com/)                    | Orthanc aims at providing a simple, yet powerful standalone DICOM server. Orthanc can turn any computer running Windows or Linux into a DICOM store (in other words, a mini-PACS system). Its architecture is lightweight, meaning that no complex database administration is required, nor the installation of third-party dependencies. Похоже в России через https://qnap.ru/solutions/medicine можно купить его прямо на железке с вендорской поддержкой |
+| [DCMTK - DICOM Toolkit](http://www.dcmtk.org/)               | DCMTK is a collection of libraries and applications implementing large  parts the DICOM standard. It includes software for examining,  constructing and converting DICOM image files, handling offline media,  sending and receiving images over a network connection, as well as  demonstrative image storage and worklist servers. DCMTK is is written in a mixture of ANSI C and C++. |
+| [ClearCanvas](http://www.clearcanvas.ca/)                    | ClearCanvas Workstation is our friendly, integrated RIS Client and DICOM PACS viewer. Because it is built on top of our highly extensible  application framework, we expect that it will be appropriate not just  for radiologists and clinicians, but also researchers who want to build  new, cutting edge tools that can be easily "tried out" in a clinical  environment. Like our other creations, ClearCanvas Worksation is free  and open source. |
+| [DICoogle](http://www.dicoogle.com/)                         | Dicoogle PACS is a distributed medical image system          |
+| [MRIdb](https://www.imperial.ac.uk/bioinformatics-data-science-group/resources/software/mridb/) | MRIdb is an end-to-end data management system for MRI, combining the  DCM4CHEE DICOM server with a bespoke front-end packaged into an easily  deployable virtual machine. It interfaces directly with MRI scanners and handles image storage, retrieval and export. It provides role-based  access control, patient-study assignment, and extensive auditing. MRIdb  is the result of an ongoing collaboration between the BSS and the  Imaging Sciences Department of Imperial College. |
+| [Dcm4che](http://www.dcm4che.org/) и [DCM4CHEE-2.x](https://dcm4che.atlassian.net/wiki/spaces/ee2/pages/2556058/System+Overview) | dcm4che is a collection of open source applications and utilities for the  healthcare enterprise. These applications have been developed in the  Java programming language for performance and portability, supporting  deployment on JDK 1.4 and up. |
+| [*Инобитек* **DICOM**-Сервер](https://inobitec.com/downloads/dicomserver/) | Программный DICOM-Сервер (PACS) предназначен для архивирования, передачи и оперативного доступа к изображениям (исследованиям), полученным с  различного DICOM-оборудования, установленного в учреждении. |
+| [1C](https://solutions.1c.ru/catalog/clinic/dicom)           | Прикладные решения «1С:Медицина. Поликлиника» и «1С:Медицина. Больница»  поддерживают возможность информационного взаимодействия с одним или несколькими PACS и с неограниченным числом медицинских приборов. Предусмотрен вариант  функционирования без PACS. |
+
+#### Обзор архитектур PACs-серверов  (в процессе написания)
+
+##### Обзор архитектуры [DCM4CHEE-2.x](https://dcm4che.atlassian.net/wiki/spaces/ee2/pages/2556058/System+Overview)
+
+Разработан на Java и использует дополнительно подключаемые библиотеки C/C++ для сжатия данных.
+
+Может быть развёрнут на Windows, различных Linux, OSX, Sun Solaris, IBM AIX.
+
+Файлы хранит в файловой системе и использует РСУБД для хранения информации из заголовков DICOM, индексной информации для определения местоположения объектов в файловой системе и других соответствующих системных и клинических данных. Для развертывания с системой поддерживаются PostgreSQL, MySQL, Oracle, SQL Server, DB2, Firebird, HSQL.
+
+Архитектура системы:
+
+![dcm4chee](img/dcm4chee.jpg)
+
+##### Обзор архитектуры Инобитек DICOM-Сервер (в процессе написания)
+
+Файлы хранит в файловой системе и использует РСУБД для хранения информации из заголовков DICOM: PostgreSQL, MySQL, Oracle.
+
+...
+
+
+
+
+
+
+
 ### DICOMweb
 
 DICOMweb™ - это стандарт DICOM для веб-медицинской визуализации. Стандарт представляет собой набор RESTful сервисов, позволяющий веб-разработчикам работать с DICOM-изображениями с помощью согласованных со стандартом наборов инструментов.
@@ -43,6 +148,19 @@ DICOMweb™ - это стандарт DICOM для веб-медицинской
 Каждая транзакция это пара запрос/ответ. 
 
 ![img](img/PS3.18_8.1-1.svg)
+
+Существует два основных типа веб-сервисов DICOM: URI и RESTful. Это различие основано на типе протокола веб-службы, используемого для указания ресурсов и транзакций.
+
+URI Web Service извлекает представления своих ресурсов, которые являются составными экземплярами SOP (Instance). URI Web Service определяет две транзакции, которые извлекают экземпляры в разных media types.	Функциональные возможности транзакций веб-службы URI аналогичны, но более ограничены, чем транзакции Studies Web Service из RESTful Web Service.
+
+RESTful Web Service определяет набор ресурсов и транзакции, которые могут быть применены к этим ресурсам
+Основные службы RESTful Web это:
+
+|                                  |                                                              |
+| -------------------------------- | ------------------------------------------------------------ |
+| Studies Web Service              | позволяет приложению управлять исследованиями, хранящимися на исходном сервере. |
+| Worklist Web Service             | позволяет приложению управлять рабочим списком, содержащим рабочие элементы, хранящиеся на исходном сервере. |
+| Non-Patient Instance Web Service | позволяет приложению управлять экземплярами, не относящимися к данным пациента, например цветовыми палитрами, хранящимися на исходном сервере. |
 
 ##### Синтаксис запроса
 
@@ -86,6 +204,33 @@ CRLF
 | `reason-phrase = *(HTAB / SP / VCHAR)` | Человеко-читаемый комментарий, соответствующая статусу. Реализация комментария может определять свои собственные фразы. см. [[RFC7230\]](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_2.html#biblio_RFC_7230) |
 
 Подробности здесь: [Общие аспекты DICOM WS](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_8.html)
+
+#### Информационная модель DICOM
+
+DICOM-файл — объектно-ориентированный файл с теговой организацией,  информационная модель стандарта DICOM для DICOM-файла  четырёхступенчатая (см. [инфомодель](#приложение 2. информационная модель dicom)):
+
+пациент (*patient*) →
+
+   исследование (*study*) → 
+
+​      серия (*series*) →
+
+​         изображение (кадр или серия кадров, *image*).
+
+Файловый уровень стандарта DICOM 3.0 редакции 2008 года описывает:
+
+- атрибуты и демографические данные пациента;
+- модель и фирму производителя аппарата, на котором проводилось обследование;
+- атрибуты медицинского учреждения, где было проведено обследование;
+- атрибуты персонала, проводившего обследование пациента;
+- вид обследования и время его проведения;
+- условия и параметры проведения исследования пациента;
+- параметры изображения или серии изображений, записанных в DICOM-файле;
+- уникальные ключи идентификации *Unique Identifier* (*UID*) групп данных, описанных в DICOM-файле.
+- изображение, серию или набор серий, полученных при обследовании пациента.
+- представление, в первую очередь, PDF-документов в DICOM-файле.
+- представление DICOM-записи на оптические носители, включая DVD-формат.
+- DICOM-протокол для передачи и приёма по TCP/IP.
 
 #### Search (QIDO-RS)
 
@@ -310,7 +455,9 @@ OtherPatientIDsSequence.PatientID
 OtherPatientIDsSequence.IssuerOfPatientIDQualifiersSequence.UniversalEntityID
 ```
 
-Итак, выше был разобрана часть синтаксиса {?parameter*} из [примера синтаксиса Retrive-запроса](#пример-синтаксиса-retrive-запроса)  
+
+
+Итак, выше был разобрана часть синтаксиса {?parameter*} из [примера синтаксиса Retrive-запроса](#cинтаксис retrive-запроса)  
 
 [Сводка по синтаксису элементов](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.3.html#table_8.3.1-1)
 
@@ -590,8 +737,6 @@ CRLF
 
 Capabilities-описание представляет собой документ на языке Web Application Description Language ([WADL](https://www.w3.org/Submission/wadl/)). Информация о том, какие именно элементы должны поддерживаться этой транзакцией, приведены в [таблице H-1](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_H.html#table_H-1).
 
-
-
 ### Искусственный интеллект (ИИ) и DICOM
 
 > ключевые слова: Artificial Intelligence (AI)
@@ -650,4 +795,6 @@ TODO
    (0008, 1155) Referenced SOP Instance UID         UI: 1.3.12.2.1107.5.1.4.59574.30000020010904503663600002891
 ```
 
-   
+### Приложение 2. Информационная модель DICOM
+
+![DICOM_InfoModel](img/DICOM_InfoModel.png)
