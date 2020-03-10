@@ -34,9 +34,17 @@
 
 ### PACS-сервер
 
+#### История возникновения PACS-систем
+
+Концептуальные вопросы построения PACS систем были подняты на конференции радиологов в 1982-м году.
+
+Медицинский физик Гарольд Гласс, сделал первую полностью беспленочную больницу в г. Хаммерсмит в Лондоне. Первое широкомасштабное применение PACS в США было в 1982-м году в  Университете Канзаса в Канзас Сити. Первая инсталляция PACS была больше  учебным экспериментом, с целью выяснить, что вообще можно и что нельзя  делать с системами PACS.
+
 #### PACS-система
 
 **PACS **[wiki](https://ru.wikipedia.org/wiki/PACS) ([англ.](https://ru.wikipedia.org/wiki/Английский_язык) ***P**icture **A**rchiving and **C**ommunication **S**ystem*) — системы передачи и [архивации](https://ru.wikipedia.org/wiki/Архив) [DICOM](https://ru.wikipedia.org/wiki/DICOM) изображений, предполагают создание специальных удалённых архивов на [DICOM Server](https://ru.wikipedia.org/wiki/PACS#DICOM_Server)-ах, где весьма объемный архив может длительное время существовать в  «горячем» виде и быть быстро доступным для поиска и просмотра  интересующей информации по [DICOM](https://ru.wikipedia.org/wiki/DICOM) сети.
+
+Целями PACS являются экономичное хранение и загрузка изображений с множества медицинских устройств и многопользовательский доступ к изображениям. Универсальным форматом  хранения и передачи медицинских изображений является DICOM. Данные, не  являющиеся изображениями, например, сканированные документы можно  добавить в систему PACS с помощью формата PDF, который был включен в  стандарт DICOM.  
 
 Архитектура PACS представляет медицинскую информационную систему, построенную по технологии DICOM [Клиент-сервер](https://ru.wikipedia.org/wiki/Клиент-сервер) ([Client/Server](https://en.wikipedia.org/wiki/Client-server)), базирующуюся на стандарте [DICOM](https://ru.wikipedia.org/wiki/DICOM) и состоящую из взаимосвязанных компонентов:
 
@@ -55,7 +63,7 @@
 
 
 
-Для взаимодействия разнокачественного медицинского  оборудования необходим единый протокол. И как раз таким протоколом  выступает [DICOM](http://medical.nema.org/) (*Digital Imaging and Communications in Medicine*), который за последние 20 лет был серьёзно усовершенствован, что  позволило легко интегрировать медицинское оборудование в общую  информационную систему. Практически все производители медицинского  оборудования следуют этому протоколу. 
+Для взаимодействия разнокачественного медицинского  оборудования необходим единый протокол. И как раз таким протоколом  выступает [DICOM](http://medical.nema.org/) (*Digital Imaging and Communications in Medicine*), что  позволило легко интегрировать медицинское оборудование в общую  информационную систему. Практически все производители медицинского  оборудования следуют этому протоколу. 
 
 #### PACS-сервер (DICOM-сервер)
 
@@ -72,6 +80,15 @@
 далее под PACS-сервером я буду понимать именно  DICOM Сервер.
 
 Любое взаимодействие рабочих станций с PACS-системой является  клиент-серверным, поэтому все операции также реализованы в двух вариантах — клиентском и серверном. Однако для облачного хранения (которое мы подразумеваем) помимо клиент-серверного протокола предлагается [DICOMweb™](#DICOMweb) - DICOM стандарт для web-based медицинских изображений, что по сути нам и надо. 
+
+#### Области использования PACS
+
+PACS имеет четыре основных области использования (http://www.makhaon.com/index.php?p=pacs):
+
+1. Замена твердых копий. PACS заменяет собой работу с изображениями на  пленках и с пленочными архивами. Вместе с меньшей ценой цифрового  хранилища, PACS позволяет экономить на помещениях для хранения пленочных архивов.
+2. Удаленный доступ. PACS создает возможность просмотра и описания  исследований удаленно, не там, где оно выполнялось (удаленное обучение,  телерадиология).
+3. PACS как платформа для интеграции. Электронный PACS предоставляет  возможность интеграции с другими электронными медицинскими системами,  такими как госпитальная информационная система (Hospital Information  System, HIS), радиологическая информационная система (Radiology  Information System, RIS), электронные истории пациентов (Electronic  Medical Record, EMR).
+4. Управление работой радиологии. PACS используется персоналом радиологических служб для организации потока исследований пациентов.
 
 #### Основные команды, которые должен поддерживать PACS-сервер
 
@@ -94,11 +111,28 @@
 
 Существуют ещё операции с префиксом **'N-'(N-CREATE,  N-SET, N-GET** и др.), которые выполняются в рамках какой-то более общей  операции (выставляют статусы, информируют о начале исследования и др.), а также операция **SET**, которая устанавливает DICOM-элементы на выбранном DICOM-устройстве.
 
+#### Интеграция PACS  с другими больничными системами
+
+Полноценный PACS  (http://www.makhaon.com/index.php?p=pacs) должен предоставлять единую точку доступа к  изображениям и сопутствующей информации. Он должен поддерживать все  цифровые модальности в пределах учреждения.
+
+PACS внедряется постепенно. Сначала могут  присутствовать отдельные островки цифровой визуализации, не подключенные к центральной системе. Это могут быть локальные системы, состоящие из  серверов и станций, ‘мини-PACS’ы’ или могут быть просмотровые станции,  непосредственно подключенные к модальностям без сохранения данных в архиве и без управления оборудованием посредством DICOM Worklist.
+
+За последние 40 лет в мире разработано большое количество разнообразных стандартов электронной медицины [ S. M. Huff; Clinical data exchange standards and vocabularies for messages.](http://www.ncbi.nlm.nih.gov/pmc/articles/PMC2232190/). Хотя в общем универсального стандарта нет и разные стандарты зачастую  реализовывают различные стороны такой огромной области как медицина.  Наиболее распространёнными являются [ Digital Imaging and COmmunications in Medicine (DICOM)](http://ru.wikipedia.org/wiki/DICOM), [EDIFACT](http://en.wikipedia.org/wiki/EDIFACT), [Cisco Medical Data Exchange Solution](http://www.cisco.com/web/strategy/healthcare/medical_data_exchange_solution.html), [HL7](http://ru.wikipedia.org/wiki/HL7). Именно последний (HL7) показал хорошие результаты в [сравнительных исследованиях](http://www.uni-kassel.de/fb7/ibwl/leimeister/pub/08-20.pdf) и на данный момент наиболее распространён. Health Level 7 (Седьмой Уровень медицинского документооборота) —  стандарт обмена, управления и интеграции электронной медицинской  информации. Седьмым уровнем система названа по аналогии с семью уровнями  взаимодействия открытых систем, Open Systems Interconnection или OSI.  Ознакомиться на русском можно здесь: https://habr.com/ru/post/139904/
+
+Сравнительная таблица функциональности четырёх стандартов:
+
+![img](https://habrastorage.org/storage2/048/641/b6d/048641b6d67cdaff5ac100a82bfa523c.png)
+
+Все системы PACS, общебольничные либо расположенные в каком-то подразделении больницы, должны иметь возможность подключения к госпитальной (HIS) или радиологической (RIS) системе.
+
+Существуют некоторые данные, которые могут быть переданы из госпитальной системы PACS’у и могут быть получены от PACS’а в качестве  результата:
+
+- HIS/RIS > PACS: паспортные данные пациентов и их идентификаторы в  госпитальной системе, данные об необходимых исследованиях – назначенное  время, вид исследования, и т.д. Эти данные могут быть переданы в PACS через интерфейс интеграции. Чаще всего таким интерфейсом является интерфейс по протоколу HL7. Далее эти данные могут быть пересланы на  аппараты с помощью протокола DICOM Worklist, когда назначенные  исследования будут выполнены, изображения с данными пациента и исследования, переданными из госпитальной системы, попадут в хранилище – архив. Исследования могут описываться либо в пределах системы PACS и передаваться дальше в систему HIS/RIS по HL7, либо они могут быть  описаны непосредственно в HIS/RIS – в зависимости от реализации  конкретной системы.
+- PACS > HIS/RIS: изображения и отчеты диагностов.  Диагностические отчеты могут быть посланы обратно в HIS/RIS обычно  посредством протокола HL7. Так же в госпитальную/радиологическую  систему, в случае, если она непосредственно связана с какими-либо  просмотровыми станциями, могут быть переданы уникальные идентификаторы  проведенного исследования (клиницисты часто пересматривают изображения,  запрашивая их из PACS, учитывая отчеты диагностов).
+
 #### Обзор PACs-серверов (в процессе написания)
 
 Основной упор на opensource решения. 
-
-
 
 |                                                              |                                                              |
 | ------------------------------------------------------------ | ------------------------------------------------------------ |
@@ -111,9 +145,83 @@
 | [*Инобитек* **DICOM**-Сервер](https://inobitec.com/downloads/dicomserver/) | Программный DICOM-Сервер (PACS) предназначен для архивирования, передачи и оперативного доступа к изображениям (исследованиям), полученным с  различного DICOM-оборудования, установленного в учреждении. |
 | [1C](https://solutions.1c.ru/catalog/clinic/dicom)           | Прикладные решения «1С:Медицина. Поликлиника» и «1С:Медицина. Больница»  поддерживают возможность информационного взаимодействия с одним или несколькими PACS и с неограниченным числом медицинских приборов. Предусмотрен вариант  функционирования без PACS. |
 
+#### Информационная модель DICOM
+
+DICOM-файл — объектно-ориентированный файл с теговой организацией,  информационная модель стандарта DICOM для DICOM-файла  четырёхступенчатая (см. [инфомодель](#приложение 2. информационная модель dicom)):
+
+пациент (*patient*) →
+
+   исследование (*study*) → 
+
+​      серия (*series*) →
+
+​         изображение (кадр или серия кадров, *image*).
+
+Файловый уровень стандарта DICOM 3.0 редакции 2008 года описывает:
+
+- атрибуты и демографические данные пациента;
+- модель и фирму производителя аппарата, на котором проводилось обследование;
+- атрибуты медицинского учреждения, где было проведено обследование;
+- атрибуты персонала, проводившего обследование пациента;
+- вид обследования и время его проведения;
+- условия и параметры проведения исследования пациента;
+- параметры изображения или серии изображений, записанных в DICOM-файле;
+- уникальные ключи идентификации *Unique Identifier* (*UID*) групп данных, описанных в DICOM-файле.
+- изображение, серию или набор серий, полученных при обследовании пациента.
+- представление, в первую очередь, PDF-документов в DICOM-файле.
+- представление DICOM-записи на оптические носители, включая DVD-формат.
+- DICOM-протокол для передачи и приёма по TCP/IP.
+
+Соответствие некоторых полей метаданных DICOM-файлов выделенным сущностям хранения:
+
+![image-20200310090336538](img/dicom-metadata01.png)
+
+#### Особенности архивирования изображений
+
+Правило сжатия архива применяется, если изображения, отправляемые модальностью, соответствуют синтаксису JPEG codec / transfer.
+
+DICOM поддерживает сжатие пиксельных данных внутри самого файла. Идея DICOM заключается в том, что его формат независим с точки зрения пиксельных данных, которые он содержит.
+
+DICOM может содержать необработанные пиксельные данные, а также сжатые в формате JPEG пиксельные данные и многие другие форматы. Тег синтаксиса передачи (transfer syntax tag) файла DICOM указывает протокол сжатия данных пикселей в DICOM.
+
+Предполагая, что существует реальная потребность в сжатии из-за перегруженной пропускной способности интернета или ограниченного пространства для хранения, врачи сами должны решить, какой тип сжатия использовать. Существует две основные категории сжатия – без потерь (обратимое) и с потерями (необратимое). Хотя в большинстве случаев допускается и то, и другое,не рекомендуется без необходимости использовать сжатие с потерями. Этот тип сжатия фактически приводит к необратимой потере данных изображения. Схемы сжатия без потерь - JPEG 2000, RLE, JPEG-LS и т.п.
+
+Существуют определенные типы исследований изображений, которые запрещено сжимать. Управление по санитарному надзору за качеством пищевых продуктов и медикаментов США не разрешает сжатое хранение или сжатую передачу изображений груди. Для других категорий изображений, которые могут быть сжаты, ответственный врач должен сделать оценочное суждение о типе используемого сжатия, величине допустимого сжатия и влиянии на диагностическое качество изображения.  
+
+Допустимые стандартом типы сжатия изображений:
+
+| Transfer Syntax Name                                         | UID                    |
+| ------------------------------------------------------------ | ---------------------- |
+| Implicit VR Little Endian                                    | 1.2.840.10008.1.2      |
+| Explicit VR Little Endian                                    | 1.2.840.10008.1.2.1    |
+| JPEG Baseline (Process 1)                                    | 1.2.840.10008.1.2.4.50 |
+| JPEG Extended (Process 2 & 4)                                | 1.2.840.10008.1.2.4.51 |
+| JPEG Lossless, Non-Hierarchical (Process 14)                 | 1.2.840.10008.1.2.4.54 |
+| JPEG Lossless, Non-Hierarchical, First-Order Prediction (Process 14 [Selection Value 1]) | 1.2.840.10008.1.2.4.70 |
+| JPEG-LS Lossless                                             | 1.2.840.10008.1.2.4.80 |
+| JPEG-LS Lossy (Near-Lossless)                                | 1.2.840.10008.1.2.4.81 |
+| JPEG 2000 (Lossless Only)                                    | 1.2.840.10008.1.2.4.90 |
+| JPEG 2000                                                    | 1.2.840.10008.1.2.4.91 |
+| RLE Lossless                                                 | 1.2.840.10008.1.2.5    |
+
+Допустимые стандартом типы сжатия видео:
+
+| Transfer Syntax Name                                    | UID                     |
+| ------------------------------------------------------- | ----------------------- |
+| JPEG Baseline (Process 1)                               | 1.2.840.10008.1.2.4.50  |
+| MPEG2 Main Profile @ Main Level                         | 1.2.840.10008.1.2.4.100 |
+| MPEG2 Main Profile @ High Level                         | 1.2.840.10008.1.2.4.101 |
+| MPEG-4 AVC/H.264 High Profile / Level 4.1               | 1.2.840.10008.1.2.4.102 |
+| MPEG-4 AVC/H.264 BD-compatible High Profile / Level 4.1 | 1.2.840.10008.1.2.4.103 |
+| MPEG-4 AVC/H.264 High Profile / Level 4.2 For 2D Video  | 1.2.840.10008.1.2.4.104 |
+| MPEG-4 AVC/H.264 High Profile / Level 4.2 For 3D Video  | 1.2.840.10008.1.2.4.105 |
+| MPEG-4 AVC/H.264 Stereo High Profile / Level 4.2        | 1.2.840.10008.1.2.4.106 |
+
+
+
 #### Обзор архитектур PACs-серверов  (в процессе написания)
 
-##### Обзор архитектуры [DCM4CHEE-2.x](https://dcm4che.atlassian.net/wiki/spaces/ee2/pages/2556058/System+Overview)
+##### Обзор архитектуры DCM4CHEE
 
 Разработан на Java и использует дополнительно подключаемые библиотеки C/C++ для сжатия данных.
 
@@ -125,17 +233,13 @@
 
 ![dcm4chee](img/dcm4chee.jpg)
 
+
+
 ##### Обзор архитектуры Инобитек DICOM-Сервер (в процессе написания)
 
 Файлы хранит в файловой системе и использует РСУБД для хранения информации из заголовков DICOM: PostgreSQL, MySQL, Oracle.
 
 ...
-
-
-
-
-
-
 
 ### DICOMweb
 
@@ -205,32 +309,7 @@ CRLF
 
 Подробности здесь: [Общие аспекты DICOM WS](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_8.html)
 
-#### Информационная модель DICOM
 
-DICOM-файл — объектно-ориентированный файл с теговой организацией,  информационная модель стандарта DICOM для DICOM-файла  четырёхступенчатая (см. [инфомодель](#приложение 2. информационная модель dicom)):
-
-пациент (*patient*) →
-
-   исследование (*study*) → 
-
-​      серия (*series*) →
-
-​         изображение (кадр или серия кадров, *image*).
-
-Файловый уровень стандарта DICOM 3.0 редакции 2008 года описывает:
-
-- атрибуты и демографические данные пациента;
-- модель и фирму производителя аппарата, на котором проводилось обследование;
-- атрибуты медицинского учреждения, где было проведено обследование;
-- атрибуты персонала, проводившего обследование пациента;
-- вид обследования и время его проведения;
-- условия и параметры проведения исследования пациента;
-- параметры изображения или серии изображений, записанных в DICOM-файле;
-- уникальные ключи идентификации *Unique Identifier* (*UID*) групп данных, описанных в DICOM-файле.
-- изображение, серию или набор серий, полученных при обследовании пациента.
-- представление, в первую очередь, PDF-документов в DICOM-файле.
-- представление DICOM-записи на оптические носители, включая DVD-формат.
-- DICOM-протокол для передачи и приёма по TCP/IP.
 
 #### Search (QIDO-RS)
 
@@ -455,9 +534,7 @@ OtherPatientIDsSequence.PatientID
 OtherPatientIDsSequence.IssuerOfPatientIDQualifiersSequence.UniversalEntityID
 ```
 
-
-
-Итак, выше был разобрана часть синтаксиса {?parameter*} из [примера синтаксиса Retrive-запроса](#cинтаксис retrive-запроса)  
+Итак, выше был разобрана часть синтаксиса {?parameter*} из [примера синтаксиса Retrive-запроса](#пример-синтаксиса-retrive-запроса)  
 
 [Сводка по синтаксису элементов](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.3.html#table_8.3.1-1)
 
@@ -726,7 +803,7 @@ Bulkdata (за исключением элемента Encapsulated Document (00
 
 ##### Синтаксис Capability-запроса
 
-Capability-запрос имеет следующий синтаксис:
+  Capability-запрос имеет следующий синтаксис:
 
 ```
 OPTIONS SP / SP version CRLF
@@ -736,6 +813,509 @@ CRLF
 ```
 
 Capabilities-описание представляет собой документ на языке Web Application Description Language ([WADL](https://www.w3.org/Submission/wadl/)). Информация о том, какие именно элементы должны поддерживаться этой транзакцией, приведены в [таблице H-1](http://dicom.nema.org/medical/dicom/current/output/chtml/part18/chapter_H.html#table_H-1).
+
+### DICOM клиенты
+
+#### Weasis Medical Viewer                                                                                                                                                                                                                                                   [Weasis Medical Viewer](https://nroduit.github.io/en/)
+
+TODO
+
+##### Интеграция
+
+### Развертывание PACs-системы DCM4CHEE Archive 5
+
+#### Варианты архитектуры
+
+1. [Минимальная конфигурация на единственном хосте](https://github.com/dcm4che/dcm4chee-arc-light/wiki/Run-minimum-set-of-archive-services-on-a-single-host)
+
+   Состоит из java-приложения Archive, БД для хранения метаинформации и LDAP-сервера для хранения изображений в файловой системе
+
+   ![img](https://github.com/dcm4che/dcm4chee-arc-light/wiki/uml/min-archive-services.svg?sanitize=true)
+
+2. [Конфигурация с разграничением доступа на единственном хосте](https://github.com/dcm4che/dcm4chee-arc-light/wiki/Run-secured-archive-services-on-a-single-host)
+
+Дополнительно использует [Keycloak](http://www.keycloak.org/) как сервер аутентификации
+
+![img](https://github.com/dcm4che/dcm4chee-arc-light/wiki/uml/secured-archive-services.svg?sanitize=true)
+
+3. [Конфигурация с разграничением доступа и аудитом на единственном хосте](https://github.com/dcm4che/dcm4chee-arc-light/wiki/Run-secured-archive-services-and-Elastic-Stack-on-a-single-host)
+
+Дополнительно использует систему аудита с хранением и анализом логов в [Elastic Stack](https://www.elastic.co/products)
+
+![img](https://github.com/dcm4che/dcm4chee-arc-light/wiki/uml/secured-archive-with-elk-services.svg?sanitize=true)
+
+4. [Конфигурация с разграничением доступа и аудитом на нескольких хостах](https://github.com/dcm4che/dcm4chee-arc-light/wiki/Distribute-secured-archive-services-and-Elastic-Stack-over-several-hosts-without-Docker-Swarm)
+
+   Вариант вынесения на отдельные хосты: метаданных и самих изображений, приложения и системы разграничения доступа и системы анализа логов
+
+   ![img](https://github.com/dcm4che/dcm4chee-arc-light/wiki/uml/distribute-archive-services.svg?sanitize=true)
+
+5. [Конфигурация с разграничением доступа и аудитом на нескольких хостах c Docker Swarm](https://github.com/dcm4che/dcm4chee-arc-light/wiki/Distribute-secured-archive-services-and-Elastic-Stack-over-several-hosts-using-Docker-Swarm)
+
+   Вариант вынесения на отдельные хосты: метаданных и самих изображений, приложения и системы разграничения доступа и системы анализа логов c объединением множества Docker хостов в один виртуальный хост с использованием Docker Swarm
+
+#### Пример развёртывания dcm4chee Archive 5  в конфигурации с разграничением доступа на единственном хосте на Ubuntu 19
+
+1. ###### Устанавливаем Java
+	```
+   sudo apt-get install open-jdk-11
+	```
+	
+2. ###### Устанавливаем Docker и зависимости
+	```
+   sudo apt-get install     apt-transport-https     ca-certificates     curl     gnupg-agent     software-properties-common
+
+   sudo apt-key fingerprint 0EBFCD88
+
+   sudo add-apt-repository    "deb [arch=amd64] https://download.docker.com/linux/ubuntu \
+          $(lsb_release -cs) \
+          stable"
+
+   sudo apt-get update
+   sudo apt-get install docker-ce docker-ce-cli containerd.io
+	```
+   проверяем:
+
+   docker run hello-world
+
+3. ###### Устанавливаем Docker Compose
+
+   Качаем стабильную версию:
+	```
+   sudo curl -L "https://github.com/docker/compose/releases/download/1.25.3/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+	```
+   Выдаем права на бинарник:
+	```
+   sudo chmod +x /usr/local/bin/docker-compose
+	```
+   Проверяем:
+
+   ```
+   $ docker-compose --version
+   docker-compose version 1.25.4, build 1110ad01
+   ```
+
+4. ###### Создаём конфигурацию:
+
+   создаем папку 
+
+   mkdir docker-conf
+
+   туда кладем два файла: конфигурацию сервисов`docker-compose.yml`  и переменные среды `docker-compose.env` :
+
+   содержимое `docker-compose.yml`: 
+
+   ```
+   version: "3"
+   services:
+     ldap:
+       image: dcm4che/slapd-dcm4chee:2.4.48-21.0
+       logging:
+         driver: json-file
+         options:
+           max-size: "10m"
+       ports:
+         - "389:389"
+         - "636:636"
+       env_file: docker-compose.env
+       volumes:
+         - /var/local/dcm4chee-arc/ldap:/var/lib/openldap/openldap-data
+         - /var/local/dcm4chee-arc/slapd.d:/etc/openldap/slapd.d
+     keycloak:
+       image: dcm4che/keycloak:8.0.0
+       logging:
+         driver: json-file
+         options:
+           max-size: "10m"
+       ports:
+         - "8880:8880"
+         - "8843:8843"
+         - "8990:8990"
+         - "8993:8993"
+       env_file: docker-compose.env
+       environment:
+         HTTP_PORT: 8880
+         HTTPS_PORT: 8843
+         MANAGEMENT_HTTP_PORT: 8990
+         MANAGEMENT_HTTPS_PORT: 8993
+         KEYCLOAK_WAIT_FOR: ldap:389
+       depends_on:
+         - ldap
+       volumes:
+         - /etc/localtime:/etc/localtime:ro
+         - /etc/timezone:/etc/timezone:ro
+         - /var/local/dcm4chee-arc/keycloak:/opt/keycloak/standalone
+     db:
+       image: dcm4che/postgres-dcm4chee:12.1-21
+       logging:
+         driver: json-file
+         options:
+           max-size: "10m"
+       ports:
+         - "5432:5432"
+       env_file: docker-compose.env
+       volumes:
+         - /etc/localtime:/etc/localtime:ro
+         - /etc/timezone:/etc/timezone:ro
+         - /var/local/dcm4chee-arc/db:/var/lib/postgresql/data
+     arc:
+       image: dcm4che/dcm4chee-arc-psql:5.21.0-secure
+       ports:
+         - "8080:8080"
+         - "8443:8443"
+         - "9990:9990"
+         - "9993:9993"
+         - "11112:11112"
+         - "2762:2762"
+         - "2575:2575"
+         - "12575:12575"
+       env_file: docker-compose.env
+       environment:
+         WILDFLY_CHOWN: /opt/wildfly/standalone /storage
+         WILDFLY_WAIT_FOR: ldap:389 db:5432
+       depends_on:
+         - ldap
+         - keycloak
+         - db
+       volumes:
+         - /etc/localtime:/etc/localtime:ro
+         - /etc/timezone:/etc/timezone:ro
+         - /var/local/dcm4chee-arc/wildfly:/opt/wildfly/standalone
+         - /var/local/dcm4chee-arc/storage:/storage
+   ```
+
+   содержимое и : 
+
+   ```
+   ARCHIVE_HOST=172.22.0.1
+   STORAGE_DIR=/storage/fs1
+   POSTGRES_DB=pacsdb
+   POSTGRES_USER=pacs
+   POSTGRES_PASSWORD=pacs
+   AUTH_SERVER_URL=https://172.22.0.1:8843/auth
+   ```
+
+   где 172.22.0.1 - адрес хоста, где всё разворачивается и который разрешен DNS-сервером.
+
+   localhost или 127.0.0.1 лучше не указывать, т.к. в этом случае некоторые сервисы не поднимаются.
+
+5. ###### Создаем группы и пользователей
+
+   ```
+   $ sudo -i
+   # groupadd -r slapd-dcm4chee --gid=1021 && useradd -r -g slapd-dcm4chee --uid=1021 slapd-dcm4chee
+   # groupadd -r postgres-dcm4chee --gid=999 && useradd -r -g postgres-dcm4chee --uid=999 postgres-dcm4chee
+   # groupadd -r dcm4chee-arc --gid=1023 && useradd -r -g dcm4chee-arc --uid=1023 dcm4chee-arc
+   # groupadd -r keycloak-dcm4chee --gid=1029 && useradd -r -g keycloak-dcm4chee --uid=1029 keycloak-dcm4chee
+   # exit
+   ```
+
+   Если будут конфликты с номерами существующих групп, нужно их устранить правкой файла
+
+   ` /etc/group`
+
+   
+
+6. ###### Регистрируем интерфейс приложения как OIDC клиент в Keycloak 
+
+   Логинимся `admin`/`admin` в Realm Admin Console Keycloak по адресу `https://172.22.0.1:8843/auth/admin/dcm4che/console` 
+
+   [Create an OIDC client](https://www.keycloak.org/docs/latest/server_admin/index.html#oidc-clients) назвав его `dcm4chee-arc-ui` , указав следующие параметры:
+
+   ![keycloak-dcm4cheeUI](img/keycloak-dcm4cheeUI.png)
+
+7. ###### Регистрируем интерфейс административной консоли вебсервера WildFly Administration Console как OIDC клиент в Keycloak
+
+   ![keycloak-wildflyconsole](img/keycloak-wildflyconsole.png)
+
+8. ###### Остановка и повторный старт контейнеров: 
+
+```
+$ docker-compose -p dcm4chee stop
+Stopping dcm4chee_arc_1      ... done
+Stopping dcm4chee_keycloak_1 ... done
+Stopping dcm4chee_ldap_1     ... done
+Stopping dcm4chee_db_1       ... done
+```
+
+```
+$ docker-compose -p dcm4chee start
+Starting db       ... done
+Starting ldap     ... done
+Starting keycloak ... done
+Starting arc      ... done
+```
+
+8. ###### Работа с сервисами
+
+   Сервисы доступны по следующим адресам:
+
+   - Приложение архива: `http://172.22.0.1:8080/dcm4chee-arc/ui2/*` или `https://172.22.0.1:8443/dcm4chee-arc/ui2`
+
+     | Username | Password | Role(s)                                      |
+     | -------- | -------- | -------------------------------------------- |
+     | `user`   | `user`   | `user`                                       |
+     | `admin`  | `admin`  | `user`, `admin`, `auditlog`, `ADMINISTRATOR` |
+
+   - Wildfly Administration Console: `https://172.22.0.1:9993`, Username: `admin`, Password: `admin`.
+
+   - DICOM QIDO-RS Base URL: `http://172.22.0.1:8080/dcm4chee-arc/aets/DCM4CHEE/rs`
+
+   - DICOM STOW-RS Base URL: `http://172.22.0.1:8080/dcm4chee-arc/aets/DCM4CHEE/rs`
+
+   - DICOM WADO-RS Base URL: `http://172.22.0.1:8080/dcm4chee-arc/aets/DCM4CHEE/rs`
+
+   - DICOM WADO-URI: `http://172.22.0.1:8080/dcm4chee-arc/aets/DCM4CHEE/wado`
+
+   - IHE XDS-I Retrieve Imaging Document Set: `http://172.22.0.1:8080/dcm4chee-arc/xdsi/ImagingDocumentSource`
+
+   
+
+9. ###### Загрузка изображений
+
+   В нормальном режиме функционирования к системе подключаются источники данных (модальности - томографы, аппараты УЗИ и пр.), которые пересылают результаты в систему по специальному протоколу.
+
+   Кроме того, система имеет несколько десятков утилит, позволяющих манипулировать изображениями по стандарту. Например, преобразовывать JPG в DICOM, проверять правильность файлов DICOM и т.п., а также загружать изображения в систему в пакетном режиме или поотдельности.   Исходники утилит: https://github.com/dcm4che/dcm4che/tree/master/dcm4che-tool. 
+
+   В папке /home/med/dcm4che-5.21.0/bin/ собран бинарник одной из утилит, storescu. Загрузка с её помощью осуществляется так:
+```
+sh dcm4che-5.21.0/bin/storescu -c STORESCP@localhost:11112 /home/med/Temp/mis/data/CT_simens_somatom_64/06_01_2020_11_09_33/IMG-0001-00001.dcm 
+```
+   Кроме того, врач может загружать DICOM-изображения прямо из интерфейса:
+
+   ![](img/uploadDICOM.png)
+
+10. ###### Навигация по архиву 
+
+    Интуитивна. 
+
+    Menu -> Monitoring -> Stadies, выбрать справа вверху приложение DCM4CHEE, SUBMIT.
+
+11. ###### Подключение внешних средств отображения DICOM-файлов
+
+    Система позволяет подключать внешние средства отображения. Для примера рассмотрим WEASIS.
+
+    Установка Weasis производится из соответствующего пакета
+
+    https://nroduit.github.io/en/getting-started/
+
+    Русификация Weasis производится в настройках выбором языка.
+
+    Конфигурирование Weasis в dcm4chee:
+
+    ```
+    Menu->Configuration->Devices->dcm4chee-arc->Device Extension->Web Applications
+    ```
+
+    - Для приложения без аутентификации:
+
+          IID_PATIENT_URL=weasis://$dicom:rs --url "http://172.22.0.1:8080/dcm4chee-arc/aets/DCM4CHEE/rs" -r "&patientID={}"  --query-ext "&includedefaults=false"
+          IID_STUDY_URL=weasis://$dicom:rs --url "http://172.22.0.1:8080/dcm4chee-arc/aets/DCM4CHEE/rs" -r "&studyUID={}"  --query-ext "&includedefaults=false"
+
+    - Для приложения с аутентификацией:
+
+          IID_PATIENT_URL=weasis://$dicom:rs --url "http://172.22.0.1:8080/dcm4chee-arc/aets/DCM4CHEE/rs" -r "&patientID={}"  --query-ext "&includedefaults=false" -H "Authorization: &access_token={}"
+          IID_STUDY_URL=weasis://$dicom:rs --url "http://172.22.0.1:8080/dcm4chee-arc/aets/DCM4CHEE/rs" -r "&studyUID={}"  --query-ext "&includedefaults=false" -H "Authorization: &access_token={}"
+
+12. ###### Настройка архивирования изображений
+
+    Можно настроить архивирование получаемых изображений и архивирование по расписанию  изображений, уже хранящихся в  системе.
+
+    Настройка архивирования получаемых изображений:
+
+    1. Идем в `Menu->Configuration`, затем `Devices`, `Edit` на `dcm4chee-arc`. Идём в `Extensions`  и
+        далее `Edit extension`  `Device Extension`.  Снова возвращаемся в `Extensions`, затем `Edit extension`  `Archive Device`.
+
+    2. Затем идём в`Child Objects` нажимаем `+` для добавления `Compression rule`.  
+
+       Пример заполнения для JPEG-8 bit:
+
+    ![image-20200310200119093](img/image-20200310200119093.png)
+
+    Настройка  архивирования по расписанию  изображений, уже хранящихся в  системе:
+
+    1. Идем в `Menu->Configuration`, затем `Devices`, `Edit` на `dcm4chee-arc`. Идём в `Extensions`  и
+        далее `Edit extension`  `Device Extension`.  Снова возвращаемся в `Extensions`, затем `Edit extension`  `Archive Device`.
+
+    2. Конфигурируем поля `Compression Polling Interval`, `Compression Fetch Size`, `Compression AE Title`, `Compression Schedule(s)` и `Compression Threads` 
+
+       Пример заполнения:
+
+       ![](img/compress-scheduler.png)
+
+    
+
+    Некоторые варианты настроек для разных типов файлов:
+
+    ```
+           cn: JPEG 12-bit Lossy
+           dicomTransferSyntax: 1.2.840.10008.1.2.4.51
+           dcmImageWriteParam: compressionQuality=0.8
+           dcmImageWriteParam: maxPixelValueError=20.0
+           dcmImageWriteParam: avgPixelValueBlockSize=8.0
+           dcmProperty: BitsStored=9|10|11|12
+           dcmProperty: PhotometricInterpretation=MONOCHROME1|MONOCHROME2
+           dcmProperty: PixelRepresentation=0
+           dcmProperty: SendingApplicationEntityTitle=JPEG_LOSSY
+    
+           cn: JPEG LS Lossless
+           dicomTransferSyntax: 1.2.840.10008.1.2.4.80
+           dcmImageWriteParam: maxPixelValueError=0.0
+           dcmProperty: SendingApplicationEntityTitle=JPEG_LS
+    
+           cn: JPEG 8-bit Lossy
+           dicomTransferSyntax: 1.2.840.10008.1.2.4.50
+           dcmImageWriteParam: compressionQuality=0.8
+           dcmImageWriteParam: maxPixelValueError=10.0
+           dcmImageWriteParam: avgPixelValueBlockSize=8.0
+           dcmProperty: BitsStored=8
+           dcmProperty: PhotometricInterpretation=MONOCHROME1|MONOCHROME2|RGB
+           dcmProperty: PixelRepresentation=0
+           dcmProperty: SendingApplicationEntityTitle=JPEG_LOSSY
+    
+           cn: JPEG Lossless
+           dicomTransferSyntax: 1.2.840.10008.1.2.4.70
+           dcmImageWriteParam: maxPixelValueError=0.0
+           dcmProperty: SendingApplicationEntityTitle=JPEG_LOSSLESS
+           
+           cn: JPEG 2000 Lossless
+           dicomTransferSyntax: 1.2.840.10008.1.2.4.90
+           dcmImageWriteParam: maxPixelValueError=0.0
+           dcmProperty: SendingApplicationEntityTitle=JPEG_2000
+    ```
+
+    
+
+13. ###### Настройка разграничения доступа  (в процессе написания)
+
+    стандарт DICOM PS3.15 2020a - Security and System Management Profiles
+    http://dicom.nema.org/medical/dicom/current/output/chtml/part15/PS3.15.html
+
+    Basic Application Level Confidentiality Profile
+
+    Этот профиль предназначен для использования в клинических испытаниях и других сценариях, в которых может потребоваться деидентификация, таких как создание учебных файлов, другие типы публикаций, а также представление изображений и связанной с ними информации в реестры, такие как онкологические реестры или реестры доз облучения.
+
+    Этот базовый профиль конфиденциальности уровня приложения определяет чрезвычайно консервативный подход, который удаляет всю информацию, связанную с:
+
+    личность и демографические характеристики пациента
+
+    личность всех ответственных лиц или членов семьи
+
+    личность любого персонала, участвующего в процедуре
+
+    идентификация организаций, участвующих в заказе или выполнении процедуры
+
+    дополнительная информация, которая может быть использована для сопоставления экземпляров при наличии доступа к оригиналам, например UIDs, даты и время
+
+    часть атрибутов удаляется, часть забивается фейковыми значениями
+
+    Attributes
+    Patient Create Date Time (7777,0010)
+    Patient Update Date Time (7777,0011)
+    Study Receive Date Time (7777,0020)
+    Study Update Date Time (7777,0021)
+    Study Access Date Time (7777,0022)
+    Study Expiration Date (7777,0023)
+    Study Rejection State (7777,0024)
+    Study Completeness (7777,0025)
+    Failed Retrieves Of Study (7777,0026)
+    Study Access Control ID (7777,0027)
+    Storage IDs of Study (7777,0028)
+    Study Size in KB (7777,0029)
+    Study Size Bytes (7777,002A)
+    Series Receive Date Time (7777,0030)
+    Series Update Date Time (7777,0031)
+    Series Expiration Date (7777,0033)
+    Series Rejection State (7777,0034)
+    Series Completeness (7777,0035)
+    Failed Retrieves Of Series (7777,0036)
+    Sending Application Entity Title Of Series (7777,0037)
+    Scheduled Metadata Update Date Time Of Series (7777,0038)
+    Scheduled Instance Record Purge Date Time Of Series (7777,0039)
+    Instance Record Purge State Of Series (7777,003A)
+    Series Metadata Storage ID (7777,003B)
+    Series Metadata Storage Path (7777,003C)
+    Series Metadata Storage Object Size (7777,003D)
+    Series Metadata Storage Object Digest (7777,003E)
+    Instance Receive Date Time (7777,0040)
+    Instance Update Date Time (7777,0041)
+    Rejection Code Sequence (7777,0042)
+    Instance External Retrieve AE Title (7777,0043)
+    Storage ID (7777,0050)
+    Storage Path (7777,0051)
+    Storage Transfer Syntax UID (7777,0052)
+    Storage Object Size (7777,0053)
+    Storage Object Digest (7777,0054)
+    Other Storage Sequence (7777,0055)
+    X Road Person Status (7777,00E0)
+    X Road Data Status (7777,00E1)
+    X - Remove (missing in Part 15)
+    Human Performer Code Sequence (0040,4009)
+    Issuer of Accession Number Sequence (0008,0051)
+    Issuer of Admission ID Sequence (0038,0014)
+    Issuer of Patient ID Qualifiers Sequence (0010,0024)
+    Patient’s Size Code Sequence (0010,1021)
+    Requesting Physician Identification Sequence (0032,1031)
+    Requesting Service Code Sequence (0032,1034)
+    Series Description Code Sequence (0008,103F)
+    X - Remove (missing in Part 15) if Retain Longitudinal Temporal Information Full Dates Option not configured
+    Instance Creation Date (0008,0012)
+    Instance Creation Time (0008,0013)
+
+    Что есть в настройках AppEntity:
+
+    1) Store  Access Control ID -  Access Control ID, назначаемый исследованиям, получаемым этим AppEntity. Access Control ID назначаются также запросам  QUERY/RETRIVE, получаемых этим AE.
+
+    2) Store  Access Control Rules - правила, назначаемые исследованиям, получаемым этим AppEntity.  Существуют правила более высокого уровня, заданные на уровне устройства данных.
+
+     т.е. Access Control ID задаётся либо на уровне AppEntity, либо правилами.
+
+    В конечном счёте в поле accession_id таблицы Study появляется назначенное значение или "*"для общего доступа. 
+
+    
+
+14. ###### Установка и запуск LDAP-навигатора
+
+    Установка производится из пакета https://directory.apache.org/studio/
+
+    Далее
+
+    `$ java -jar ApacheDirectoryStudio/plugins/org.eclipse.equinox.launcher_1.5.0.v20180512-1130.jar`
+
+15. ###### Настройка PGADMIN и ER-модель
+
+    Ставим PGADMIN
+```
+    sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
+    sudo apt-get update
+    sudo apt-get install pgadmin4
+    sudo apt-get install postgresql-11 pgadmin4
+```
+После в интерфейсе UBUNTU запускаем приложение pgadmin4 и оно само запускает PGADMIN -сервер и открывает нужный адрес в браузере.
+
+Далее Server -> Create Server  и в настройках подключения указываем данные подключения к  pacsdb которые были указаны в `docker-compose.env`.
+
+ER-модель приведена в см. [приложении 3](#приложение 3. ER-модель DCM4CHEE)
+
+16. ###### Настройка облачного хранения (в процессе написания)
+
+   успел посмотреть как устроено облачное хранение. 
+   в системе используется apache jcloud, это такой универсальный адаптер для разных облачных провайдеров, скрывающий специфические особенности доступа к ним и предоставляющий универсальный интерфейс. Это похоже на то как пишется слой базы данных исключительно в соответствии со спецификацией JDBC, когда программисту неважно какая будет подключаться база - PostgreSQL или Oracle. т.е. apache jcloud это такой JDBC для облаков.
+
+   Для подключения облака ничего программировать не нужно, в настройках приложения в качестве хранилища указываются параметры доступа в облако.  например серия изображений может многопоточно передаваться блобом и на низком уровне оно преобразуется в запуск джарника:
+   java -jar target/blobstore-largeblob-jar-with-dependencies.jar aws-s3 accesskey secretkey inputfile container keyname plainhttp threads
+   aws-s3 - имя облачного провайдера (амазон на s3)
+   accesskey / secretkey - учетные данные
+   inputfile - блоб
+   container - имя контейнера в облаке, куда кладутся данные (тиа папки)
+   keyname - имя серии 
+   plainhttp/securehttp - тип протокола передачи
+   threads - во сколько потоков грузитт
+
+ 
+
+
+
 
 ### Искусственный интеллект (ИИ) и DICOM
 
@@ -797,4 +1377,8 @@ TODO
 
 ### Приложение 2. Информационная модель DICOM
 
-![DICOM_InfoModel](img/DICOM_InfoModel.png)
+![DICOM_InfoModel](img\DICOM_InfoModel.png)
+
+### Приложение 3. ER-модель DCM4CHEE
+
+![](img\relationships.real.compact.png)
